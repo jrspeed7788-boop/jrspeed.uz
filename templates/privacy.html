@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Maxfiylik siyosati{% endblock %}
+{% block content %}
+<article class="panel legal-page">
+ <span class="eyebrow">JRSpeed · Huquqiy ma'lumot</span>
+ <h1 class="ttl">Maxfiylik siyosati</h1>
+ <p class="legal-updated">Oxirgi yangilanish: 1-dekabr 2026</p>
+ <p>Ushbu siyosat JRSpeed saytidan foydalanganda qanday ma'lumotlar olinishi, ishlatilishi va saqlanishini tushuntiradi. Saytdan foydalanish orqali quyidagi amaliyotlar bilan tanishgan bo'lasiz.</p>
+
+ <h2>Qanday ma'lumotlarni olamiz?</h2>
+ <ul>
+  <li><strong>Hisob ma'lumotlari:</strong> ro'yxatdan o'tishda kiritgan ism, familiya, telefon raqami va email manzili. Parol ochiq matnda emas, xesh ko'rinishida saqlanadi.</li>
+  <li><strong>Profil va kontent:</strong> ixtiyoriy bio, avatar, postlar hamda siz yuborgan rasm va videolar.</li>
+  <li><strong>Sport natijalari:</strong> saqlashni tanlagan tezlik, masofa va zarba o'lchovlari hamda vaqt belgisi.</li>
+  <li><strong>Xabarlar:</strong> JRSpeed chatida yuborilgan matn, media va ovozli xabarlar; ular suhbatdagi qabul qiluvchiga ko'rsatiladi.</li>
+  <li><strong>Texnik ma'lumot:</strong> tizimga kirishni saqlash uchun brauzer sessiya cookie'sidan foydalaniladi. GPS faqat foydalanuvchi o'lchovni boshlaganda va brauzer ruxsat berganida ishlatiladi.</li>
+ </ul>
+
+ <h2>Ma'lumotlardan qanday foydalanamiz?</h2>
+  <p>Ma'lumotlar hisob va profilni yuritish, o'lchovlarni saqlash, reyting va chat xizmatlarini ko'rsatish, xizmat xavfsizligi va ishlashini ta'minlash uchun ishlatiladi. Parolingiz ochiq matnda saqlanmaydi.</p>
+
+ <h2>Ommaga ko'rinadigan ma'lumotlar</h2>
+ <p>Profilingiz, e'lon qilgan postlaringiz, avataringiz va reytingingiz JRSpeed'ga kirgan boshqa foydalanuvchilarga ko'rinadi. Chat xabarlari faqat suhbat ishtirokchilariga ko'rsatiladi. Ommaga ochiq kontentga boshqalarning shaxsiy ma'lumotlarini ruxsatsiz joylamang.</p>
+
+ <h2>Cookie va reklama</h2>
+ <p>Hozir sayt faqat tizimga kirishni saqlash uchun sessiya cookie'sidan foydalanadi. Google AdSense, Yandex yoki boshqa reklama xizmati ulansa, ular o'z cookie fayllari va o'xshash texnologiyalaridan foydalanishi mumkin. Bunday xizmatlar yoqilganda, ushbu siyosat yangilanadi va tegishli maxfiylik ma'lumotlariga havola beriladi. Reklama xizmati ishlatilishi deploy sozlamalariga bog'liq.</p>
+
+ <h2>Saqlash, himoya va foydalanuvchi tanlovi</h2>
+ <p>Ma'lumotlar xizmatni yuritish uchun zarur muddat davomida saqlanadi. Server va zaxira nusxalarining saqlanish shartlari deploy muhitiga bog'liq bo'lishi mumkin. Ma'lumotlaringizni ko'rish yoki o'chirish bo'yicha so'rov va savollarni <a href="{{ url_for('contact') }}">Aloqa</a> sahifasi orqali yuboring. Imkon qadar tez ko'rib chiqamiz.</p>
+
+ <h2>Bolalarning shaxsiy ma'lumotlari</h2>
+ <p>JRSpeed bolalarning shaxsiy ma'lumotlarini ataylab yig'ishni maqsad qilmaydi. Bola haqidagi ma'lumot roziliksiz kiritilgan deb hisoblasangiz, uning ota-onasi yoki vasiysi biz bilan bog'lanishi mumkin.</p>
+
+ <h2>Siyosatdagi o'zgarishlar</h2>
+ <p>Xizmat yoki talablar o'zgarsa, ushbu sahifani yangilab, yangi sanani shu yerda ko'rsatamiz.</p>
+ {% if contact_email %}<p>Maxfiylik bo'yicha murojaat: <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>.</p>{% endif %}
+</article>
+{% endblock %}

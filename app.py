@@ -162,11 +162,19 @@ def user_stats(uid):
 # ---------- sahifalar ----------
 @app.route("/")
 def home():
-    if not g.user:
-        return redirect(url_for("register"))
-    boards = {m: leaderboard(m, 5) for m in MODES}
     totals = q("SELECT (SELECT COUNT(*) FROM users) u,(SELECT COUNT(*) FROM results) r", one=True)
+    if not g.user:
+        return render_template("home.html", boards=None, totals=totals)
+    boards = {m: leaderboard(m, 5) for m in MODES}
     return render_template("home.html", boards=boards, totals=totals)
+
+@app.route("/privacy")
+def privacy():
+    return render_template("privacy.html", contact_email=os.environ.get("CONTACT_EMAIL", "").strip())
+
+@app.route("/contact")
+def contact():
+    return render_template("contact.html", contact_email=os.environ.get("CONTACT_EMAIL", "").strip())
 
 @app.route("/register", methods=["GET", "POST"])
 def register():

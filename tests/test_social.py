@@ -36,11 +36,25 @@ class SocialFeatureTests(unittest.TestCase):
 
     def test_registration_gate_and_api_authentication(self):
         response = self.client.get("/")
-        self.assertEqual(response.status_code, 302)
-        self.assertIn("/register", response.location)
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"Yugurishdan oldin qizish", response.data)
+        self.assertIn(b"Ro'yxatdan o'tish", response.data)
+        self.assertIn(b"Kirish", response.data)
+        self.assertIn(b"Maxfiylik siyosati", response.data)
+        expected_meta = b'content="EP3qwiJ7qO3vdvylOfYWREA1QGnwQUI5ZXmH1PH69w4"'
+        self.assertIn(expected_meta, response.data)
+        for path in ("/privacy", "/contact"):
+            page = self.client.get(path)
+            self.assertEqual(page.status_code, 200)
+            self.assertIn(expected_meta, page.data)
+            self.assertIn(b'href="/"', page.data)
+            self.assertIn(b'href="/privacy"', page.data)
+            self.assertIn(b'href="/contact"', page.data)
         response = self.client.post("/api/presence")
         self.assertEqual(response.status_code, 401)
         self.assertEqual(response.get_json()["error"], "Avval tizimga kiring")
+        self.login_as(1)
+        self.assertIn(b"reyting", self.client.get("/").data.lower())
 
     def test_profile_post_accepts_video_and_renders_it(self):
         self.login_as(1)
