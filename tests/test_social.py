@@ -52,6 +52,14 @@ class SocialFeatureTests(unittest.TestCase):
         page = self.client.get("/u/1")
         self.assertEqual(page.status_code, 200)
         self.assertIn(b"<video", page.data)
+        with site.app.app_context():
+            filename = site.q("SELECT media FROM posts WHERE user_id=1", one=True)["media"]
+        upload = self.client.get("/uploads/" + filename)
+        self.assertEqual(upload.status_code, 200)
+        upload.close()
+        asset = self.client.get("/static/style.css")
+        self.assertEqual(asset.status_code, 200)
+        asset.close()
 
     def test_chat_sends_media_and_polls_messages(self):
         self.login_as(1)

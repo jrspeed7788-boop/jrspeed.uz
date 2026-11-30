@@ -9,17 +9,16 @@ python app.py
 
 Brauzerda `http://localhost:9008` manzilini oching.
 
-## Render.com ga deploy qilish
+## Vercel.com ga deploy qilish
 
-GitHub repozitoriysini Render'da **New Web Service** orqali ulang va quyidagilarni kiriting:
+Loyiha ildizida `vercel.json` `app.py` faylidagi Flask `app` obyektini Function sifatida belgilaydi. CSS va JavaScript Vercel xizmat qiladigan `public/static/` ichida joylashgan.
 
-- **Build Command:** `pip install -r requirements.txt`
-- **Start Command:** `gunicorn --bind 0.0.0.0:$PORT app:app`
-- **Environment Variable:** `SECRET_KEY` uchun Render'da kuchli maxfiy qiymat yarating.
+1. Vercel'da **Add New Project** orqali GitHub repozitoriysini ulang.
+2. **Environment Variables** bo'limiga `SECRET_KEY` nomli maxfiy qiymat qo'shing.
+3. Build Command шаардлагагүй; Vercel `requirements.txt`-ээс сангуудыг суулгаж `app.py`-г автоматаар илрүүлнэ.
+4. **Deploy** дарна.
 
-Sayt GPS va mikrofon funksiyalarini ishlatishi uchun HTTPS kerak; Render HTTPS beradi.
-
-**Ma'lumotlarni saqlash eslatmasi:** SQLite bazasi va yuklangan fayllar hozir loyiha papkasida saqlanadi. Render'ning vaqtinchalik fayl tizimi restart yoki deploy vaqtida tozalanishi mumkin. Doimiy ma'lumot uchun persistent disk yoki PostgreSQL va alohida fayl saqlash xizmatini sozlang.
+**Ma'lumot saqlash cheklovi:** Vercel'da SQLite bazasi va foydalanuvchi fayllari vaqtinchalik `/tmp` papkasida saqlanadi. Serverless instance almashishi yoki qayta ishga tushishida ma'lumotlar saqlanib qolishiga kafolat yo'q. Haqiqiy foydalanish uchun managed PostgreSQL va Vercel Blob kabi doimiy saqlash xizmatini ulang.
 
 ## GitHub'ga yangi repository yuklash
 
@@ -28,7 +27,7 @@ GitHub'da bo'sh yangi repository yarating. Quyidagi `USERNAME` qismini GitHub pr
 ```powershell
 git init
 git add .
-git commit -m "Prepare JRSpeed for Render"
+git commit -m "Prepare JRSpeed for Vercel"
 git branch -M main
 git remote add origin "https://github.com/USERNAME/jrspeed.git"
 git push -u origin main

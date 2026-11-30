@@ -1,16 +1,22 @@
 import os, re, secrets, sqlite3, time
 from functools import wraps
-from flask import Flask, g, render_template, request, redirect, url_for, session, flash, jsonify, abort
+from flask import Flask, g, render_template, request, redirect, url_for, session, flash, jsonify, abort, send_from_directory
 from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
 
 BASE = os.path.dirname(os.path.abspath(__file__))
-DB = os.path.join(BASE, "jrspeed.db")
-UP = os.path.join(BASE, "static", "uploads")
+ON_VERCEL = os.environ.get("VERCEL") == "1"
+DATA_DIR = "/tmp" if ON_VERCEL else BASE
+DB = os.environ.get("DATABASE_PATH", os.path.join(DATA_DIR, "jrspeed.db"))
+UPLOAD_DEFAULT = os.path.join(DATA_DIR, "uploads") if ON_VERCEL else os.path.join(BASE, "static", "uploads")
+UP = os.environ.get("UPLOAD_DIR", UPLOAD_DEFAULT)
 os.makedirs(UP, exist_ok=True)
 
-app = Flask(__name__)
-app.secret_key = os.environ.get("SECRET_KEY", "change-me-in-production")
+app = Flask(__name__, static_folder=os.path.join(BASE, "public", "static"), static_url_path="/static")
+secret_key = os.environ.get("SECRET_KEY")
+if ON_VERCEL and not secret_key:
+    raise RuntimeError("Vercel deploy uchun SECRET_KEY environment variable sozlang.")
+app.secret_key = secret_key or "change-me-in-production"
 app.config["MAX_CONTENT_LENGTH"] = 24 * 1024 * 1024
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
@@ -89,6 +95,10 @@ def load_user():
 @app.context_processor
 def inject():
     return dict(user=g.user, MODES=MODES, ago=ago)
+
+@app.route("/uploads/<path:filename>")
+def uploaded_file(filename):
+    return send_from_directory(UP, filename)
 
 def ago(ts):
     d = int(time.time()) - ts
@@ -309,7 +319,7 @@ def api_chat(uid):
         return jsonify(messages=[{
             "id": row["id"], "sender_id": row["sender_id"], "body": row["body"],
             "media_type": row["media_type"],
-            "media_url": url_for("static", filename="uploads/" + row["media"]) if row["media"] else None,
+            "media_url": url_for("uploaded_file", filename=row["media"]) if row["media"] else None,
             "created": ago(row["created"]), "name": row["first_name"] + " " + row["last_name"],
         } for row in rows], online=bool(contact["last_seen"] and contact["last_seen"] >= int(time.time()) - 75))
 

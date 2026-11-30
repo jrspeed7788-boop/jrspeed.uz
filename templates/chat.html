@@ -9,7 +9,7 @@
   <p class="muted contact-no-results" id="contact-no-results" hidden>Foydalanuvchi topilmadi.</p>
   {% for person in contacts %}
   <a class="contact {{ 'selected' if contact and contact.id == person.id else '' }}" data-search="{{ person.first_name }} {{ person.last_name }}" href="{{ url_for('chat_with', uid=person.id) }}">
-   {% if person.avatar %}<img class="av s" src="{{ url_for('static', filename='uploads/' ~ person.avatar) }}" alt="">
+   {% if person.avatar %}<img class="av s" src="{{ url_for('uploaded_file', filename=person.avatar) }}" alt="">
    {% else %}<span class="av s">{{ person.first_name[0] }}</span>{% endif %}
    <span class="contact-name">{{ person.first_name }} {{ person.last_name }}</span>
    <span class="presence-dot {{ 'online' if person.last_seen and person.last_seen >= now - online_window else 'offline' }}" aria-label="{{ 'Online' if person.last_seen and person.last_seen >= now - online_window else 'Offline' }}"></span>
@@ -19,7 +19,7 @@
  <section class="panel chat-panel" {% if contact %}id="chat" data-contact-id="{{ contact.id }}"{% endif %}>
   {% if contact %}
   <header class="chat-head">
-   <div>{% if contact.avatar %}<img class="av s" src="{{ url_for('static', filename='uploads/' ~ contact.avatar) }}" alt="">
+   <div>{% if contact.avatar %}<img class="av s" src="{{ url_for('uploaded_file', filename=contact.avatar) }}" alt="">
     {% else %}<span class="av s">{{ contact.first_name[0] }}</span>{% endif %}</div>
    <div><h2>{{ contact.first_name }} {{ contact.last_name }}</h2><p class="presence {{ 'online' if contact.last_seen and contact.last_seen >= now - online_window else 'offline' }}" id="chat-presence"><span></span>{{ "Online" if contact.last_seen and contact.last_seen >= now - online_window else "Offline" }}</p></div>
   </header>

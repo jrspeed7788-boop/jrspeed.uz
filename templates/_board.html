@@ -4,7 +4,7 @@
  <li class="{{ 'me' if me and me.id == r.id }}">
   <span class="rk r{{ loop.index }}">{{ loop.index }}</span>
   <a href="{{ url_for('public_profile', uid=r.id) }}" class="who">
-   {% if r.avatar %}<img class="av s" src="{{ url_for('static', filename='uploads/' ~ r.avatar) }}" alt="">{% else %}<span class="av s">{{ r.first_name[0] }}</span>{% endif %}
+   {% if r.avatar %}<img class="av s" src="{{ url_for('uploaded_file', filename=r.avatar) }}" alt="">{% else %}<span class="av s">{{ r.first_name[0] }}</span>{% endif %}
    {{ r.first_name }} {{ r.last_name }}</a>
   <b>{{ '%.1f' % r.v }} <small>{{ MODES[mode][1] }}</small></b>
  </li>
