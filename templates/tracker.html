@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% from "_board.html" import board as render_board %}
+{% block title %}{{ info[0] }}{% endblock %}
+{% block content %}
+<h1 class="ttl">{{ info[0] }}</h1>
+<section class="cols two-c">
+ <div class="panel meter" id="tracker" data-mode="{{ mode }}" data-auth="{{ 1 if user else 0 }}">
+  <div class="gauge"><div class="big" id="val">0.0</div><div class="unit">{{ info[1] }}</div></div>
+  <div class="sub"><span>Rekord: <b id="best">0.0</b></span><span id="extra"></span></div>
+  <div class="status" id="status">Tayyor</div>
+  <div class="row c"><button class="btn" id="start">Boshlash</button><button class="btn ghost" id="stop" disabled>To'xtatib saqlash</button></div>
+  {% if mode == 'kick' %}
+  <details class="manual"><summary>Qo'lda kiritish (radar/boshqa o'lchov)</summary>
+   <div class="row c"><input id="mv" type="number" step="0.1" min="1" max="150" placeholder="km/h"><button class="btn sm" id="msave">Saqlash</button></div></details>
+  <p class="hint">Telefonni oyoq panjasi/boldir yoniga mahkamlab tepib ko'ring. Natija sensor asosidagi taxminiy baho.</p>
+  {% elif mode == 'speed' %}<p class="hint">Ochiq joyda GPS yoqilgan holda yuguring. Aniqlik GPS signaliga bog'liq.</p>
+  {% else %}<p class="hint">Boshlashni bosing va yuguring. Masofa GPS orqali hisoblanadi.</p>{% endif %}
+  {% if not user %}<p class="hint warn">Natijani saqlash uchun <a href="{{ url_for('login') }}">kiring</a>.</p>{% endif %}
+ </div>
+ <div class="panel"><h2>Reyting {% if rank %}<small>· sizning o'rningiz: #{{ rank }}</small>{% endif %}</h2>{{ render_board(board, mode, user) }}</div>
+</section>
+{% if mine %}<div class="panel"><h2>Oxirgi natijalaringiz</h2><ul class="hist">{% for r in mine %}<li><b>{{ r.value }} {{ info[1] }}</b><span>{{ ago(r.created) }}</span></li>{% endfor %}</ul></div>{% endif %}
+{% endblock %}

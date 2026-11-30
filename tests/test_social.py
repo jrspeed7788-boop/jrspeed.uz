@@ -1,0 +1,90 @@
+import io
+import os
+import tempfile
+import time
+import unittest
+
+import app as site
+from werkzeug.security import generate_password_hash
+
+
+class SocialFeatureTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.old_db, self.old_uploads = site.DB, site.UP
+        site.DB = os.path.join(self.temp.name, "test.db")
+        site.UP = os.path.join(self.temp.name, "uploads")
+        os.makedirs(site.UP)
+        site.app.config.update(TESTING=True, MAX_CONTENT_LENGTH=24 * 1024 * 1024)
+        with site.app.app_context():
+            site.init_db()
+            for first, phone in (("Ali", "+998901111111"), ("Vali", "+998902222222")):
+                site.run(
+                    "INSERT INTO users(first_name,last_name,phone,email,password,created) VALUES(?,?,?,?,?,?)",
+                    (first, "Test", phone, phone + "@example.test",
+                     generate_password_hash("testpass"), int(time.time())),
+                )
+        self.client = site.app.test_client()
+
+    def tearDown(self):
+        site.DB, site.UP = self.old_db, self.old_uploads
+        self.temp.cleanup()
+
+    def login_as(self, uid):
+        with self.client.session_transaction() as session:
+            session["uid"] = uid
+
+    def test_registration_gate_and_api_authentication(self):
+        response = self.client.get("/")
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("/register", response.location)
+        response = self.client.post("/api/presence")
+        self.assertEqual(response.status_code, 401)
+        self.assertEqual(response.get_json()["error"], "Avval tizimga kiring")
+
+    def test_profile_post_accepts_video_and_renders_it(self):
+        self.login_as(1)
+        response = self.client.post("/post", data={
+            "body": "Mashg'ulot",
+            "media": (io.BytesIO(b"video"), "session.mp4"),
+        }, content_type="multipart/form-data")
+        self.assertEqual(response.status_code, 302)
+        page = self.client.get("/u/1")
+        self.assertEqual(page.status_code, 200)
+        self.assertIn(b"<video", page.data)
+
+    def test_chat_sends_media_and_polls_messages(self):
+        self.login_as(1)
+        chat_page = self.client.get("/chat")
+        self.assertEqual(chat_page.status_code, 200)
+        self.assertIn(b"contact-search", chat_page.data)
+        self.assertIn(b"Chat / Qidiruv", self.client.get("/speed").data)
+        sent = self.client.post("/api/chat/2", data={
+            "body": "Salom",
+            "media": (io.BytesIO(b"image"), "photo.png"),
+        }, content_type="multipart/form-data")
+        self.assertEqual(sent.status_code, 200)
+        self.login_as(2)
+        self.client.post("/api/presence")
+        self.login_as(1)
+        received = self.client.get("/api/chat/2?after=0")
+        self.assertEqual(received.status_code, 200)
+        data = received.get_json()
+        self.assertTrue(data["online"])
+        self.assertEqual(data["messages"][0]["body"], "Salom")
+        self.assertEqual(data["messages"][0]["media_type"], "image")
+
+        invalid = self.client.post("/api/chat/2", data={
+            "media": (io.BytesIO(b"data"), "payload.exe"),
+        }, content_type="multipart/form-data")
+        self.assertEqual(invalid.status_code, 400)
+
+    def test_rankings_require_login(self):
+        response = self.client.get("/speed")
+        self.assertEqual(response.status_code, 302)
+        self.login_as(1)
+        self.assertEqual(self.client.get("/speed").status_code, 200)
+
+
+if __name__ == "__main__":
+    unittest.main()

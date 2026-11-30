@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Sozlamalar{% endblock %}
+{% block content %}
+<h1 class="ttl">Sozlamalar</h1>
+<section class="cols two-c">
+<form method="post" enctype="multipart/form-data" class="panel auth">
+ <h2>Profil</h2><input type="hidden" name="action" value="info">
+ <label>Avatar<input type="file" name="avatar" accept="image/*"></label>
+ <div class="two"><label>Ism<input name="first_name" value="{{ user.first_name }}" required></label><label>Familiya<input name="last_name" value="{{ user.last_name }}" required></label></div>
+ <label>Telefon<input name="phone" type="tel" value="{{ user.phone }}" required></label>
+ <label>Email<input name="email" type="email" value="{{ user.email }}" required></label>
+ <label>Bio<textarea name="bio" maxlength="200">{{ user.bio }}</textarea></label>
+ <button class="btn full">Saqlash</button>
+</form>
+<form method="post" class="panel auth">
+ <h2>Parolni o'zgartirish</h2><input type="hidden" name="action" value="password">
+ <label>Eski parol<input name="old" type="password" required></label>
+ <label>Yangi parol<input name="new" type="password" minlength="6" required></label>
+ <button class="btn full">Yangilash</button>
+</form>
+</section>
+{% endblock %}
