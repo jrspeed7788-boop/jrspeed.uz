@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+﻿{% extends "base.html" %}
 {% block title %}Chat{% endblock %}
 {% block content %}
 <h1 class="ttl">Chat</h1>
@@ -27,16 +27,17 @@
   <p class="chat-error" id="chat-error" role="status"></p>
   <form class="chat-form" id="chat-form">
    <div class="stickers" aria-label="Stikerlar">
-    {% for sticker in ["😀","❤️","⚽","🔥","👏","💪"] %}<button type="button" class="sticker" data-sticker="{{ sticker }}" aria-label="Stiker {{ sticker }}">{{ sticker }}</button>{% endfor %}
+    {% for sticker in ["рџЂ","вќ¤пёЏ","вљЅ","рџ”Ґ","рџ‘Џ","рџ’Є"] %}<button type="button" class="sticker" data-sticker="{{ sticker }}" aria-label="Stiker {{ sticker }}">{{ sticker }}</button>{% endfor %}
    </div>
    <textarea name="body" id="chat-body" maxlength="2000" rows="2" placeholder="Xabaringiz..." aria-label="Xabar matni"></textarea>
    <div class="chat-actions">
-    <label class="file-button" title="Rasm yoki video biriktirish">📎<input type="file" id="chat-file" accept="image/*,video/mp4,video/webm,video/quicktime,audio/*"></label>
-    <button type="button" class="file-button" id="record-audio" title="Ovozli xabar yozish">🎙</button>
+    <label class="file-button" title="Rasm yoki video biriktirish">рџ“Ћ<input type="file" id="chat-file" accept="image/*,video/mp4,video/webm,video/quicktime,audio/*"></label>
+    <button type="button" class="file-button" id="record-audio" title="Ovozli xabar yozish">рџЋ™</button>
     <button class="btn sm" type="submit">Yuborish</button>
    </div>
   </form>
-  {% else %}<div class="chat-empty"><span>💬</span><h2>Suhbatni tanlang</h2><p class="muted">Xabar yozish uchun foydalanuvchini tanlang.</p></div>{% endif %}
+  {% else %}<div class="chat-empty"><span>рџ’¬</span><h2>Suhbatni tanlang</h2><p class="muted">Xabar yozish uchun foydalanuvchini tanlang.</p></div>{% endif %}
  </section>
 </section>
 {% endblock %}
+

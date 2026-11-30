@@ -1,4 +1,4 @@
-{% macro board(rows, mode, me=None) %}
+﻿{% macro board(rows, mode, me=None) %}
 <ol class="board">
 {% for r in rows %}
  <li class="{{ 'me' if me and me.id == r.id }}">
@@ -11,3 +11,4 @@
 {% else %}<li class="empty">Hali natija yo'q. Birinchi bo'ling!</li>{% endfor %}
 </ol>
 {% endmacro %}
+

@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% from "_board.html" import board as render_board %}
+﻿{% extends "base.html" %}{% from "_board.html" import board as render_board %}
 {% block title %}{{ info[0] }}{% endblock %}
 {% block content %}
 <h1 class="ttl">{{ info[0] }}</h1>
@@ -16,7 +16,8 @@
   {% else %}<p class="hint">Boshlashni bosing va yuguring. Masofa GPS orqali hisoblanadi.</p>{% endif %}
   {% if not user %}<p class="hint warn">Natijani saqlash uchun <a href="{{ url_for('login') }}">kiring</a>.</p>{% endif %}
  </div>
- <div class="panel"><h2>Reyting {% if rank %}<small>· sizning o'rningiz: #{{ rank }}</small>{% endif %}</h2>{{ render_board(board, mode, user) }}</div>
+ <div class="panel"><h2>Reyting {% if rank %}<small>В· sizning o'rningiz: #{{ rank }}</small>{% endif %}</h2>{{ render_board(board, mode, user) }}</div>
 </section>
 {% if mine %}<div class="panel"><h2>Oxirgi natijalaringiz</h2><ul class="hist">{% for r in mine %}<li><b>{{ r.value }} {{ info[1] }}</b><span>{{ ago(r.created) }}</span></li>{% endfor %}</ul></div>{% endif %}
 {% endblock %}
+

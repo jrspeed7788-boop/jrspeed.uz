@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% from "_board.html" import board %}
+﻿{% extends "base.html" %}{% from "_board.html" import board %}
 {% block content %}
 <section class="hero">
   <h1>O'z chegarangni <em>o'lcha</em>.</h1>
@@ -8,7 +8,7 @@
   <div class="stats3"><div><b>{{ totals.u }}</b><span>sportchi</span></div><div><b>{{ totals.r }}</b><span>natija</span></div><div><b>3</b><span>yo'nalish</span></div></div>
 </section>
 <section class="cards">
-  {% set ic = {'speed':'⚡','distance':'📍','kick':'⚽'} %}
+  {% set ic = {'speed':'вљЎ','distance':'рџ“Ќ','kick':'вљЅ'} %}
   {% set ds = {'speed':'GPS orqali real vaqtda yugurish tezligi (km/h).','distance':'Yugurgan masofangizni km da hisoblaydi.','kick':'Telefon sensori bilan zarba kuchini baholaydi.'} %}
   {% for m, i in MODES.items() %}
   <a class="card" href="{{ url_for('tracker', mode=m) }}"><div class="ico">{{ ic[m] }}</div><h3>{{ i[0] }}</h3><p>{{ ds[m] }}</p></a>
@@ -16,7 +16,8 @@
 </section>
 <section id="reyting" class="cols">
   {% for m, i in MODES.items() %}
-  <div class="panel"><h2>{{ i[0] }} reytingi</h2>{{ board(boards[m], m, user) }}<a class="more" href="{{ url_for('tracker', mode=m) }}">To'liq reyting →</a></div>
+  <div class="panel"><h2>{{ i[0] }} reytingi</h2>{{ board(boards[m], m, user) }}<a class="more" href="{{ url_for('tracker', mode=m) }}">To'liq reyting в†’</a></div>
   {% endfor %}
 </section>
 {% endblock %}
+
