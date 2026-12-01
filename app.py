@@ -176,6 +176,10 @@ def privacy():
 def contact():
     return render_template("contact.html", contact_email=os.environ.get("CONTACT_EMAIL", "").strip())
 
+@app.route("/blog")
+def blog():
+    return render_template("blog.html")
+
 @app.route("/register", methods=["GET", "POST"])
 def register():
     if g.user: return redirect(url_for("home"))
@@ -353,15 +357,28 @@ def settings():
             em = request.form.get("email", "").strip().lower()
             ph = norm_phone(request.form.get("phone", ""))
             bio = request.form.get("bio", "").strip()[:200]
-            av = save_avatar(request.files.get("avatar"))
-            if not fn or not ln or not ph or not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", em) or av is False:
+            avatar_file = request.files.get("avatar")
+            if not fn or not ln or not ph or not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", em):
                 flash("Ma'lumotlar yoki rasm formati noto'g'ri (png/jpg/webp).", "err")
             elif q("SELECT 1 FROM users WHERE (phone=? OR email=?) AND id!=?", (ph, em, u["id"]), one=True):
                 flash("Telefon yoki email band.", "err")
             else:
-                run("UPDATE users SET first_name=?,last_name=?,phone=?,email=?,bio=?,avatar=COALESCE(?,avatar) WHERE id=?",
-                    (fn, ln, ph, em, bio, av, u["id"]))
-                flash("Saqlandi.", "ok")
+                av = save_avatar(avatar_file)
+                if av is False:
+                    flash("Ma'lumotlar yoki rasm formati noto'g'ri (png/jpg/webp).", "err")
+                else:
+                    run("UPDATE users SET first_name=?,last_name=?,phone=?,email=?,bio=?,avatar=COALESCE(?,avatar) WHERE id=?",
+                        (fn, ln, ph, em, bio, av, u["id"]))
+                    old_avatar = u["avatar"]
+                    if av and old_avatar:
+                        old_path = os.path.join(UP, os.path.basename(old_avatar))
+                        try:
+                            os.remove(old_path)
+                        except FileNotFoundError:
+                            pass
+                        except OSError as exc:
+                            app.logger.warning("Could not remove old avatar for user %s: %s", u["id"], exc)
+                    flash("Saqlandi.", "ok")
         elif a == "password":
             if not check_password_hash(u["password"], request.form.get("old", "")): flash("Eski parol noto'g'ri.", "err")
             elif len(request.form.get("new", "")) < 6: flash("Yangi parol kamida 6 belgi.", "err")

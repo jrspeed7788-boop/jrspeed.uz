@@ -4,16 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b0f1a">
-<meta name="google-site-verification" content="EP3qwiJ7qO3vdvylOfYWREA1QGnwQUI5ZXmH1PH69w4">
+<meta name="google-site-verification" content="EP3qwiJ7qO3vdvylOfYWREA1QGnwQUI5ZXmH1PH69w4" />
 <title>{% block title %}JRSpeed{% endblock %} · JRSpeed</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=3">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=4">
+<script async src="https://js.mbidadm.com/static/scripts.js" data-admpid="474604"></script>
 </head>
 <body data-member="{{ user.id if user else '' }}">
 <header class="nav">
   <a class="logo" href="{{ url_for('home') }}"><span>JR</span>Speed</a>
   <input type="checkbox" id="mn" hidden><label for="mn" class="burger" aria-label="Menyu">☰</label>
   <nav>
+    <a href="{{ url_for('blog') }}">Maqolalar</a>
     <a href="{{ url_for('tracker', mode='speed') }}">Tezlik</a>
     <a href="{{ url_for('tracker', mode='distance') }}">Masofa</a>
     <a href="{{ url_for('tracker', mode='kick') }}">Zarba</a>
@@ -32,10 +34,13 @@
 {% with m = get_flashed_messages(with_categories=true) %}{% for c, t in m %}<div class="flash {{ c }}">{{ t }}</div>{% endfor %}{% endwith %}
 {% block content %}{% endblock %}
 </main>
+<div data-banner-id="2032847"></div>
+
 <footer class="site-footer">
  <p>© JRSpeed — tezlik, masofa va zarba kuchini o'lchang</p>
  <nav aria-label="Yordam va huquqiy ma'lumotlar">
   <a href="{{ url_for('home') }}">Bosh sahifa</a>
+  <a href="{{ url_for('blog') }}">Maqolalar</a>
   <a href="{{ url_for('privacy') }}">Maxfiylik siyosati</a>
   <a href="{{ url_for('contact') }}">Aloqa</a>
  </nav>

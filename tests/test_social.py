@@ -43,6 +43,10 @@ class SocialFeatureTests(unittest.TestCase):
         self.assertIn(b"Maxfiylik siyosati", response.data)
         expected_meta = b'content="EP3qwiJ7qO3vdvylOfYWREA1QGnwQUI5ZXmH1PH69w4"'
         self.assertIn(expected_meta, response.data)
+        self.assertIn(
+            b'<script async src="https://js.mbidadm.com/static/scripts.js" data-admpid="474604"></script>',
+            response.data,
+        )
         for path in ("/privacy", "/contact"):
             page = self.client.get(path)
             self.assertEqual(page.status_code, 200)
@@ -75,6 +79,31 @@ class SocialFeatureTests(unittest.TestCase):
         self.assertEqual(asset.status_code, 200)
         asset.close()
 
+    def test_replacing_avatar_removes_previous_file(self):
+        self.login_as(1)
+        old_avatar = "1_old.png"
+        old_avatar_path = os.path.join(site.UP, old_avatar)
+        with open(old_avatar_path, "wb") as avatar:
+            avatar.write(b"old avatar")
+        with site.app.app_context():
+            site.run("UPDATE users SET avatar=? WHERE id=1", (old_avatar,))
+
+        response = self.client.post("/settings", data={
+            "action": "info",
+            "first_name": "Ali",
+            "last_name": "Test",
+            "phone": "+998901111111",
+            "email": "+998901111111@example.test",
+            "bio": "",
+            "avatar": (io.BytesIO(b"new avatar"), "new.png"),
+        }, content_type="multipart/form-data")
+
+        self.assertEqual(response.status_code, 302)
+        self.assertFalse(os.path.exists(old_avatar_path))
+        with site.app.app_context():
+            new_avatar = site.q("SELECT avatar FROM users WHERE id=1", one=True)["avatar"]
+        self.assertTrue(os.path.isfile(os.path.join(site.UP, new_avatar)))
+
     def test_chat_sends_media_and_polls_messages(self):
         self.login_as(1)
         chat_page = self.client.get("/chat")
@@ -106,6 +135,14 @@ class SocialFeatureTests(unittest.TestCase):
         self.assertEqual(response.status_code, 302)
         self.login_as(1)
         self.assertEqual(self.client.get("/speed").status_code, 200)
+
+    def test_blog_has_eight_public_articles_and_verification_tag(self):
+        response = self.client.get("/blog")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data.count(b'class="blog-article"'), 8)
+        self.assertEqual(response.data.count(b"O'qish vaqti:"), 8)
+        self.assertIn(b'Maqolalar', response.data)
+        self.assertIn(b'content="EP3qwiJ7qO3vdvylOfYWREA1QGnwQUI5ZXmH1PH69w4" />', response.data)
 
 
 if __name__ == "__main__":
