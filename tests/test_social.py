@@ -43,10 +43,8 @@ class SocialFeatureTests(unittest.TestCase):
         self.assertIn(b"Maxfiylik siyosati", response.data)
         expected_meta = b'content="EP3qwiJ7qO3vdvylOfYWREA1QGnwQUI5ZXmH1PH69w4"'
         self.assertIn(expected_meta, response.data)
-        self.assertIn(
-            b'<script async src="https://js.mbidadm.com/static/scripts.js" data-admpid="474606"></script>',
-            response.data,
-        )
+        self.assertNotIn(b"mbidadm", response.data)
+        self.assertNotIn(b"data-banner-id", response.data)
         for path in ("/privacy", "/contact"):
             page = self.client.get(path)
             self.assertEqual(page.status_code, 200)

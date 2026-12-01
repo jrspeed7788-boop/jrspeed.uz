@@ -8,7 +8,6 @@
 <title>{% block title %}JRSpeed{% endblock %} · JRSpeed</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=4">
-<script async src="https://js.mbidadm.com/static/scripts.js" data-admpid="474606"></script>
 </head>
 <body data-member="{{ user.id if user else '' }}">
 <header class="nav">
@@ -34,8 +33,6 @@
 {% with m = get_flashed_messages(with_categories=true) %}{% for c, t in m %}<div class="flash {{ c }}">{{ t }}</div>{% endfor %}{% endwith %}
 {% block content %}{% endblock %}
 </main>
-<div data-banner-id="2032848"></div>
-
 <footer class="site-footer">
  <p>© JRSpeed — tezlik, masofa va zarba kuchini o'lchang</p>
  <nav aria-label="Yordam va huquqiy ma'lumotlar">
