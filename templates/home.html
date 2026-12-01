@@ -1,61 +1,64 @@
 {% extends "base.html" %}{% from "_board.html" import board with context %}
-{% block title %}{{ "Bosh sahifa" if not user else "Sport natijalari" }}{% endblock %}
+{% block title %}{{ tr('Bosh sahifa') if not user else tr('Sport natijalari') }}{% endblock %}
 {% block content %}
 {% if not user %}
 <section class="hero landing-hero">
- <span class="eyebrow">JRSpeed · Harakatlaringizni o'lchang</span>
- <h1>O'z chegarangni <em>o'lcha</em>.</h1>
- <p>Yugurish tezligi, bosib o'tgan masofa va futbol zarbasini telefoningiz yordamida o'lchang. Natijalarni kuzating va mashg'ulotlaringizdagi o'sishni ko'ring.</p>
+ <span class="eyebrow">{{ tr("JRSpeed · Harakatlaringizni o'lchang") }}</span>
+ <h1>{{ tr("O'z chegarangni") }} <em>{{ tr("o'lcha") }}</em>.</h1>
+ <p>{{ tr("Yugurish tezligi, bosib o'tgan masofa va futbol zarbasini telefoningiz yordamida o'lchang. Natijalarni kuzating va mashg'ulotlaringizdagi o'sishni ko'ring.") }}</p>
  <div class="row landing-actions">
-  <a class="btn" href="{{ url_for('register') }}">Ro'yxatdan o'tish</a>
-  <a class="btn ghost" href="{{ url_for('login') }}">Kirish</a>
+  <a class="btn" href="{{ url_for('register') }}">{{ tr("Ro'yxatdan o'tish") }}</a>
+  <a class="btn ghost" href="{{ url_for('login') }}">{{ tr('Kirish') }}</a>
  </div>
- <div class="stats3"><div><b>{{ totals.u }}</b><span>sportchi</span></div><div><b>{{ totals.r }}</b><span>o'lchov natijasi</span></div><div><b>3</b><span>sport yo'nalishi</span></div></div>
+ <div class="stats3"><div><b>{{ totals.u }}</b><span>{{ tr('sportchi') }}</span></div><div><b>{{ totals.r }}</b><span>{{ tr("o'lchov natijasi") }}</span></div><div><b>3</b><span>{{ tr("sport yo'nalishi") }}</span></div></div>
 </section>
 
 <section class="landing-section" aria-labelledby="features-title">
- <div class="section-heading"><span class="eyebrow">Platforma imkoniyatlari</span><h2 id="features-title">Mashg'ulotingizni o'lchang</h2><p>Har bir o'lchov telefon sensori yoki GPS ma'lumotiga tayanadi. Aniqlik qurilma va sharoitga qarab farq qilishi mumkin.</p></div>
+ <div class="section-heading"><span class="eyebrow">{{ tr('Platforma imkoniyatlari') }}</span><h2 id="features-title">{{ tr("Mashg'ulotingizni o'lchang") }}</h2><p>{{ tr('Har bir o‘lchov telefon sensori yoki GPS maʼlumotiga tayanadi. Aniqlik qurilma va sharoitga qarab farq qilishi mumkin.') }}</p></div>
  <div class="cards landing-cards">
-  <article class="card"><div class="ico">⚡</div><h3>Yugurish tezligi</h3><p>GPS yoqilgan holda yugurish paytidagi tezlikni kuzating. Ochiq joyda va osmon ko'rinadigan hududda signal yaxshiroq bo'lishi mumkin.</p></article>
-  <article class="card"><div class="ico">📍</div><h3>Masofa</h3><p>Yugurish yo'lingizni GPS nuqtalari asosida hisoblang. Mashg'ulot yakunida bosib o'tgan masofangizni ko'ring.</p></article>
-  <article class="card"><div class="ico">⚽</div><h3>Zarba kuchi</h3><p>Telefon sensori harakat tezlanishini qayd etib, zarba uchun taxminiy ko'rsatkich beradi. Bu professional radar o'lchovi emas.</p></article>
+  <a class="card" href="{{ url_for('tracker', mode='speed') }}"><div class="ico">⚡</div><h3>{{ tr('Yugurish tezligi') }}</h3><p>{{ tr("GPS yoqilgan holda yugurish tezligini o'lchang.") }}</p><span class="more">{{ tr("Tezlikni o'lchash") }} →</span></a>
+  <a class="card" href="{{ url_for('tracker', mode='distance') }}"><div class="ico">📍</div><h3>{{ tr('Masofa') }}</h3><p>{{ tr('GPS orqali yugurgan masofangizni kilometrda hisoblang.') }}</p><span class="more">{{ tr("Masofani o'lchash") }} →</span></a>
+  <a class="card" href="{{ url_for('tracker', mode='kick') }}"><div class="ico">⚽</div><h3>{{ tr('Zarba kuchi') }}</h3><p>{{ tr("Telefon sensori bilan zarba kuchini taxminiy o'lchang.") }}</p><span class="more">{{ tr("Zarbani o'lchash") }} →</span></a>
  </div>
+ <section class="cols public-rankings" id="reyting">
+  {% for m, i in MODES.items() %}<div class="panel"><h2>{{ tr('{name} reytingi').format(name=i[0]) }}</h2>{{ board(boards[m], m) }}<a class="more" href="{{ url_for('tracker', mode=m) }}">{{ tr("To'liq reyting") }} →</a></div>{% endfor %}
+ </section>
 </section>
 
 <section class="landing-section how-section" id="qanday-ishlaydi">
- <div class="section-heading"><span class="eyebrow">Boshlash oson</span><h2>JRSpeed qanday ishlaydi?</h2></div>
+ <div class="section-heading"><span class="eyebrow">{{ tr('Boshlash oson') }}</span><h2>{{ tr('JRSpeed qanday ishlaydi?') }}</h2></div>
  <ol class="steps">
-  <li><span>01</span><div><h3>Hisob yarating</h3><p>Ro'yxatdan o'tib, shaxsiy profilingiz va mashg'ulot natijalaringizni saqlang.</p></div></li>
-  <li><span>02</span><div><h3>O'lchov turini tanlang</h3><p>Tezlik yoki masofa bo'limida GPS'ni yoqing. Zarba bo'limida telefon sensori ko'rsatmalariga amal qiling.</p></div></li>
-  <li><span>03</span><div><h3>Natijalarni kuzating</h3><p>Har bir o'lchovni saqlab, profilingizda va reytingda oldingi natijalaringiz bilan taqqoslang.</p></div></li>
+  <li><span>01</span><div><h3>{{ tr('Hisob yarating') }}</h3><p>{{ tr("Ro'yxatdan o'tib, shaxsiy profilingiz va mashg'ulot natijalaringizni saqlang.") }}</p></div></li>
+  <li><span>02</span><div><h3>{{ tr("O'lchov turini tanlang") }}</h3><p>{{ tr("Tezlik yoki masofa bo'limida GPS'ni yoqing. Zarba bo'limida telefon sensori ko'rsatmalariga amal qiling.") }}</p></div></li>
+  <li><span>03</span><div><h3>{{ tr('Natijalarni kuzating') }}</h3><p>{{ tr("Har bir o'lchovni saqlab, profilingizda va reytingda oldingi natijalaringiz bilan taqqoslang.") }}</p></div></li>
  </ol>
- <p class="safety-note">Xavfsizlik: o'lchov vaqtida telefonni mahkam ushlang yoki xavfsiz joylashtiring. Yo'l harakati yaqinida mashq qilmang. JRSpeed ko'rsatkichlari taxminiy bo'lib, tibbiy yoki professional sport o'lchovi o'rnini bosmaydi.</p>
+ <p class="safety-note">{{ tr("Xavfsizlik: o'lchov vaqtida telefonni mahkam ushlang yoki xavfsiz joylashtiring. Yo'l harakati yaqinida mashq qilmang. JRSpeed ko'rsatkichlari taxminiy bo'lib, tibbiy yoki professional sport o'lchovi o'rnini bosmaydi.") }}</p>
 </section>
 
 <section class="landing-section articles-section">
- <div class="section-heading"><span class="eyebrow">Mashg'ulot bo'yicha qo'llanmalar</span><h2>Yaxshiroq mashq qilish uchun</h2><p>Oddiy, amaliy tavsiyalar bilan mashg'ulotlaringizni rejalashtiring.</p></div>
+ <div class="section-heading"><span class="eyebrow">{{ tr("Mashg'ulot bo'yicha qo'llanmalar") }}</span><h2>{{ tr('Yaxshiroq mashq qilish uchun') }}</h2><p>{{ tr('Oddiy, amaliy tavsiyalar bilan mashg‘ulotlaringizni rejalashtiring.') }}</p></div>
  <div class="article-grid">
-  <article class="article-card"><span class="article-number">01 · TAYYORGARLIK</span><h3>Yugurishdan oldin qizish</h3><p>Mashg'ulotni yengil yurish va dinamik harakatlar bilan boshlab, tanangizni asta-sekin yugurish sur'atiga olib keling. Masofani yoki tezlikni birdan oshirmang. Noqulaylik sezsangiz, to'xtab dam oling.</p></article>
-  <article class="article-card"><span class="article-number">02 · REJA</span><h3>Tezlikni bosqichma-bosqich oshiring</h3><p>Haftalik mashg'ulotlaringizni oldindan belgilang va yengil yugurish bilan tezroq qisqa intervallarni navbatlang. Har bir mashg'ulotdan keyin tiklanishga vaqt ajrating; rekordga emas, muntazamlikka e'tibor bering.</p></article>
-  <article class="article-card"><span class="article-number">03 · KUZATUV</span><h3>Natijalarni to'g'ri taqqoslang</h3><p>GPS natijasiga ob-havo, bino va qurilma ta'sir qilishi mumkin. Taqqoslash uchun imkon qadar bir xil yo'nalish va sharoitni tanlang, bitta o'lchov o'rniga vaqt davomidagi umumiy o'zgarishga qarang.</p></article>
+  <article class="article-card"><span class="article-number">{{ tr('01 · TAYYORGARLIK') }}</span><h3>{{ tr('Yugurishdan oldin qizish') }}</h3><p>{{ tr("Mashg'ulotni yengil yurish va dinamik harakatlar bilan boshlab, tanangizni asta-sekin yugurish sur'atiga olib keling. Masofani yoki tezlikni birdan oshirmang. Noqulaylik sezsangiz, to'xtab dam oling.") }}</p></article>
+  <article class="article-card"><span class="article-number">{{ tr('02 · REJA') }}</span><h3>{{ tr('Tezlikni bosqichma-bosqich oshiring') }}</h3><p>{{ tr("Haftalik mashg'ulotlaringizni oldindan belgilang va yengil yugurish bilan tezroq qisqa intervallarni navbatlang. Har bir mashg'ulotdan keyin tiklanishga vaqt ajrating; rekordga emas, muntazamlikka e'tibor bering.") }}</p></article>
+  <article class="article-card"><span class="article-number">{{ tr('03 · KUZATUV') }}</span><h3>{{ tr("Natijalarni to'g'ri taqqoslang") }}</h3><p>{{ tr("GPS natijasiga ob-havo, bino va qurilma ta'sir qilishi mumkin. Taqqoslash uchun imkon qadar bir xil yo'nalish va sharoitni tanlang, bitta o'lchov o'rniga vaqt davomidagi umumiy o'zgarishga qarang.") }}</p></article>
  </div>
 </section>
 <section class="landing-cta panel">
- <div><span class="eyebrow">Keyingi mashg'ulotni boshlang</span><h2>Natijalaringizni bugundan kuzating</h2><p>Hisob yaratish bepul va bir necha daqiqa oladi.</p></div>
- <a class="btn" href="{{ url_for('register') }}">Ro'yxatdan o'tish</a>
+ <div><span class="eyebrow">{{ tr("Keyingi mashg'ulotni boshlang") }}</span><h2>{{ tr('Natijalaringizni bugundan kuzating') }}</h2><p>{{ tr('Hisob yaratish bepul va bir necha daqiqa oladi.') }}</p></div>
+ <a class="btn" href="{{ url_for('register') }}">{{ tr("Ro'yxatdan o'tish") }}</a>
 </section>
 {% else %}
 <section class="hero">
-  <h1>O'z chegarangni <em>o'lcha</em>.</h1>
-  <p>Yugurish tezligi, bosib o'tilgan masofa va futbol zarba kuchini telefoningiz bilan o'lchang va reytingda yuqoriga chiqing.</p>
-  <div class="row"><a class="btn" href="{{ url_for('tracker', mode='speed') }}">Boshlash</a><a class="btn ghost" href="#reyting">Reytingni ko'rish</a></div>
-  <div class="stats3"><div><b>{{ totals.u }}</b><span>sportchi</span></div><div><b>{{ totals.r }}</b><span>natija</span></div><div><b>3</b><span>yo'nalish</span></div></div>
+  <h1>{{ tr("O'z chegarangni") }} <em>{{ tr("o'lcha") }}</em>.</h1>
+  <p>{{ tr("Yugurish tezligi, bosib o'tilgan masofa va futbol zarba kuchini telefoningiz bilan o'lchang va reytingda yuqoriga chiqing.") }}</p>
+  <div class="row"><a class="btn" href="{{ url_for('tracker', mode='speed') }}">{{ tr('Boshlash') }}</a><a class="btn ghost" href="#reyting">{{ tr("Reytingni ko'rish") }}</a></div>
+  <div class="stats3"><div><b>{{ totals.u }}</b><span>{{ tr('sportchi') }}</span></div><div><b>{{ totals.r }}</b><span>{{ tr('natija') }}</span></div><div><b>3</b><span>{{ tr("yo'nalish") }}</span></div></div>
 </section>
 <section class="cards">
  {% set ic = {'speed':'⚡','distance':'📍','kick':'⚽'} %}
  {% set ds = {'speed':'GPS orqali real vaqtda yugurish tezligi (km/h).','distance':'Yugurgan masofangizni km da hisoblaydi.','kick':'Telefon sensori bilan zarba kuchini baholaydi.'} %}
- {% for m, i in MODES.items() %}<a class="card" href="{{ url_for('tracker', mode=m) }}"><div class="ico">{{ ic[m] }}</div><h3>{{ i[0] }}</h3><p>{{ ds[m] }}</p></a>{% endfor %}
+ {% for m, i in MODES.items() %}<a class="card" href="{{ url_for('tracker', mode=m) }}"><div class="ico">{{ ic[m] }}</div><h3>{{ i[0] }}</h3><p>{{ tr(ds[m]) }}</p></a>{% endfor %}
 </section>
-<section id="reyting" class="cols">{% for m, i in MODES.items() %}<div class="panel"><h2>{{ i[0] }} reytingi</h2>{{ board(boards[m], m, user) }}<a class="more" href="{{ url_for('tracker', mode=m) }}">To'liq reyting →</a></div>{% endfor %}</section>
+<section id="reyting" class="cols">{% for m, i in MODES.items() %}<div class="panel"><h2>{{ tr('{name} reytingi').format(name=i[0]) }}</h2>{{ board(boards[m], m, user) }}<a class="more" href="{{ url_for('tracker', mode=m) }}">{{ tr("To'liq reyting") }} →</a></div>{% endfor %}</section>
 {% endif %}
 {% endblock %}

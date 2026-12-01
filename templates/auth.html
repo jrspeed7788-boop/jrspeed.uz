@@ -1,22 +1,22 @@
 ﻿{% extends "base.html" %}
-{% block title %}{{ 'Ro\'yxatdan o\'tish' if mode=='register' else 'Kirish' if mode=='login' else 'Topilmadi' }}{% endblock %}
+{% block title %}{{ tr("Ro'yxatdan o'tish") if mode=='register' else tr('Kirish') if mode=='login' else tr('Topilmadi') }}{% endblock %}
 {% block content %}
 {% if mode == '404' %}
-<div class="panel center"><h1>404</h1><p>Sahifa topilmadi.</p><a class="btn" href="{{ url_for('home') }}">Bosh sahifa</a></div>
+<div class="panel center"><h1>404</h1><p>{{ tr('Sahifa topilmadi.') }}</p><a class="btn" href="{{ url_for('home') }}">{{ tr('Bosh sahifa') }}</a></div>
 {% else %}
 <form method="post" class="panel auth">
-  <h1>{{ "Ro'yxatdan o'tish" if mode=='register' else "Kirish" }}</h1>
+  <h1>{{ tr("Ro'yxatdan o'tish") if mode=='register' else tr('Kirish') }}</h1>
   {% if mode == 'register' %}
-  <div class="two"><label>Ism<input name="first_name" value="{{ f.first_name }}" required autocomplete="given-name"></label>
-  <label>Familiya<input name="last_name" value="{{ f.last_name }}" required autocomplete="family-name"></label></div>
-  <label>Telefon raqam<input name="phone" type="tel" placeholder="+998 90 123 45 67" value="{{ f.phone }}" required autocomplete="tel"></label>
-  <label>Email<input name="email" type="email" value="{{ f.email }}" required autocomplete="email"></label>
+  <div class="two"><label>{{ tr('Ism') }}<input name="first_name" value="{{ f.first_name }}" required autocomplete="given-name"></label>
+  <label>{{ tr('Familiya') }}<input name="last_name" value="{{ f.last_name }}" required autocomplete="family-name"></label></div>
+  <label>{{ tr('Telefon raqam') }}<input name="phone" type="tel" placeholder="+998 90 123 45 67" value="{{ f.phone }}" required autocomplete="tel"></label>
+  <label>{{ tr('Email') }}<input name="email" type="email" value="{{ f.email }}" required autocomplete="email"></label>
   {% else %}
-  <label>Telefon yoki email<input name="ident" required autocomplete="username"></label>
+  <label>{{ tr('Telefon yoki email') }}<input name="ident" required autocomplete="username"></label>
   {% endif %}
-  <label>Parol<input name="password" type="password" minlength="6" required autocomplete="{{ 'new-password' if mode=='register' else 'current-password' }}"></label>
-  <button class="btn full">{{ "Hisob yaratish" if mode=='register' else "Kirish" }}</button>
-  <p class="alt">{% if mode=='register' %}Hisobingiz bormi? <a href="{{ url_for('login') }}">Kirish</a>{% else %}Hisobingiz yo'qmi? <a href="{{ url_for('register') }}">Ro'yxatdan o'tish</a>{% endif %}</p>
+  <label>{{ tr('Parol') }}<input name="password" type="password" minlength="6" required autocomplete="{{ 'new-password' if mode=='register' else 'current-password' }}"></label>
+  <button class="btn full">{{ tr('Hisob yaratish') if mode=='register' else tr('Kirish') }}</button>
+  <p class="alt">{% if mode=='register' %}{{ tr('Hisobingiz bormi?') }} <a href="{{ url_for('login') }}">{{ tr('Kirish') }}</a>{% else %}{{ tr("Hisobingiz yo'qmi?") }} <a href="{{ url_for('register') }}">{{ tr("Ro'yxatdan o'tish") }}</a>{% endif %}</p>
 </form>
 {% endif %}
 {% endblock %}

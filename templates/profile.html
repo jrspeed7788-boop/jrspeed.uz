@@ -3,22 +3,22 @@
 {% block content %}
 <section class="panel prof">
  {% if p.avatar %}<img class="av l" src="{{ url_for('uploaded_file', filename=p.avatar) }}" alt="">{% else %}<span class="av l">{{ p.first_name[0] }}</span>{% endif %}
- <div><h1>{{ p.first_name }} {{ p.last_name }}</h1><p class="muted">{{ p.bio or "Bio qo'shilmagan" }}</p>
- <p class="presence {{ 'online' if p.last_seen and p.last_seen >= now - online_window else 'offline' }}"><span></span>{{ "Online" if p.last_seen and p.last_seen >= now - online_window else "Offline" }}</p>
- {% if own %}<a class="btn sm ghost" href="{{ url_for('settings') }}">Profilni tahrirlash</a>{% endif %}</div>
- {% if not own %}<a class="btn sm" href="{{ url_for('chat_with', uid=p.id) }}">Xabar yozish</a>{% endif %}
+ <div><h1>{{ p.first_name }} {{ p.last_name }}</h1><p class="muted">{{ p.bio or tr("Bio qo'shilmagan") }}</p>
+ <p class="presence {{ 'online' if p.last_seen and p.last_seen >= now - online_window else 'offline' }}"><span></span>{{ tr('Online') if p.last_seen and p.last_seen >= now - online_window else tr('Offline') }}</p>
+ {% if own %}<a class="btn sm ghost" href="{{ url_for('settings') }}">{{ tr('Profilni tahrirlash') }}</a>{% endif %}</div>
+ {% if not own %}<a class="btn sm" href="{{ url_for('chat_with', uid=p.id) }}">{{ tr('Xabar yozish') }}</a>{% endif %}
 </section>
 <section class="cards">
- {% for m, i in MODES.items() %}<div class="card static"><h3>{{ i[0] }}</h3><div class="num">{{ '%.1f' % stats[m] }} <small>{{ i[1] }}</small></div><p>{{ "Reyting: #" ~ ranks[m] if ranks[m] else "Reytingda yo'q" }}</p></div>{% endfor %}
+ {% for m, i in MODES.items() %}<div class="card static"><h3>{{ i[0] }}</h3><div class="num">{{ '%.1f' % stats[m] }} <small>{{ i[1] }}</small></div><p>{{ tr('Reyting: #{rank}').format(rank=ranks[m]) if ranks[m] else tr("Reytingda yo'q") }}</p></div>{% endfor %}
 </section>
-<section class="panel"><h2>Postlar</h2>
- {% if own %}<form method="post" action="{{ url_for('post') }}" enctype="multipart/form-data" class="postf"><textarea name="body" maxlength="500" placeholder="Bugungi natijangiz haqida yozing..."></textarea><label class="upload-label">Rasm yoki video<input type="file" name="media" accept="image/*,video/mp4,video/webm,video/quicktime"></label><button class="btn sm">Joylash</button></form>{% endif %}
+<section class="panel"><h2>{{ tr('Postlar') }}</h2>
+ {% if own %}<form method="post" action="{{ url_for('post') }}" enctype="multipart/form-data" class="postf"><textarea name="body" maxlength="500" placeholder="{{ tr('Bugungi natijangiz haqida yozing...') }}"></textarea><label class="upload-label">{{ tr('Rasm yoki video') }}<input type="file" name="media" accept="image/*,video/mp4,video/webm,video/quicktime"></label><button class="btn sm">{{ tr('Joylash') }}</button></form>{% endif %}
  {% for x in posts %}<article class="post">{% if x.body %}<p>{{ x.body }}</p>{% endif %}
-  {% if x.media_type == 'image' %}<img class="post-media" src="{{ url_for('uploaded_file', filename=x.media) }}" alt="Post rasmi" loading="lazy">
+  {% if x.media_type == 'image' %}<img class="post-media" src="{{ url_for('uploaded_file', filename=x.media) }}" alt="{{ tr('Post rasmi') }}" loading="lazy">
   {% elif x.media_type == 'video' %}<video class="post-media" src="{{ url_for('uploaded_file', filename=x.media) }}" controls preload="metadata"></video>{% endif %}
   <div><span>{{ ago(x.created) }}</span>
-  {% if own %}<form method="post" action="{{ url_for('post_delete', pid=x.id) }}"><button class="lnk">O'chirish</button></form>{% endif %}</div></article>
- {% else %}<p class="muted">Postlar hali yo'q.</p>{% endfor %}
+  {% if own %}<form method="post" action="{{ url_for('post_delete', pid=x.id) }}"><button class="lnk">{{ tr("O'chirish") }}</button></form>{% endif %}</div></article>
+ {% else %}<p class="muted">{{ tr('Postlar hali yo‘q.') }}</p>{% endfor %}
 </section>
 {% endblock %}
 

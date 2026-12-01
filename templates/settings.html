@@ -1,23 +1,23 @@
 ﻿{% extends "base.html" %}
-{% block title %}Sozlamalar{% endblock %}
+{% block title %}{{ tr('Sozlamalar') }}{% endblock %}
 {% block content %}
-<h1 class="ttl">Sozlamalar</h1>
-<a class="btn sm ghost" href="{{ url_for('home') }}">Asosiyga qaytish</a>
+<h1 class="ttl">{{ tr('Sozlamalar') }}</h1>
+<a class="btn sm ghost" href="{{ url_for('home') }}">{{ tr('Asosiyga qaytish') }}</a>
 <section class="cols two-c">
 <form method="post" enctype="multipart/form-data" class="panel auth">
- <h2>Profil</h2><input type="hidden" name="action" value="info">
- <label>Avatar<input type="file" name="avatar" accept="image/*"></label>
- <div class="two"><label>Ism<input name="first_name" value="{{ user.first_name }}" required></label><label>Familiya<input name="last_name" value="{{ user.last_name }}" required></label></div>
- <label>Telefon<input name="phone" type="tel" value="{{ user.phone }}" required></label>
- <label>Email<input name="email" type="email" value="{{ user.email }}" required></label>
- <label>Bio<textarea name="bio" maxlength="200">{{ user.bio }}</textarea></label>
- <button class="btn full">Saqlash</button>
+ <h2>{{ tr('Profil') }}</h2><input type="hidden" name="action" value="info">
+ <label>{{ tr('Avatar') }}<input type="file" name="avatar" accept="image/*"></label>
+ <div class="two"><label>{{ tr('Ism') }}<input name="first_name" value="{{ user.first_name }}" required></label><label>{{ tr('Familiya') }}<input name="last_name" value="{{ user.last_name }}" required></label></div>
+ <label>{{ tr('Telefon') }}<input name="phone" type="tel" value="{{ user.phone }}" required></label>
+ <label>{{ tr('Email') }}<input name="email" type="email" value="{{ user.email }}" required></label>
+ <label>{{ tr('Bio') }}<textarea name="bio" maxlength="200">{{ user.bio }}</textarea></label>
+ <button class="btn full">{{ tr('Saqlash') }}</button>
 </form>
 <form method="post" class="panel auth">
- <h2>Parolni o'zgartirish</h2><input type="hidden" name="action" value="password">
- <label>Eski parol<input name="old" type="password" required></label>
- <label>Yangi parol<input name="new" type="password" minlength="6" required></label>
- <button class="btn full">Yangilash</button>
+ <h2>{{ tr("Parolni o'zgartirish") }}</h2><input type="hidden" name="action" value="password">
+ <label>{{ tr('Eski parol') }}<input name="old" type="password" required></label>
+ <label>{{ tr('Yangi parol') }}<input name="new" type="password" minlength="6" required></label>
+ <button class="btn full">{{ tr('Yangilash') }}</button>
 </form>
 </section>
 {% endblock %}

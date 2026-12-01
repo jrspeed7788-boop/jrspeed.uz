@@ -1,19 +1,19 @@
 {% extends "base.html" %}
-{% block title %}Biz bilan bog'lanish{% endblock %}
+{% block title %}{{ tr("Biz bilan bog'lanish") }}{% endblock %}
 {% block content %}
 <section class="panel legal-page contact-page">
- <span class="eyebrow">JRSpeed · Yordam</span>
- <h1 class="ttl">Biz bilan bog'lanish</h1>
- <p>Sayt ishlashi, maxfiylik yoki hisobingiz bo'yicha savol va takliflaringiz bo'lsa, bizga yozing. Muammoni tezroq aniqlash uchun sahifa manzili va xato matnini xabaringizda ko'rsating; parolingizni yubormang.</p>
+ <span class="eyebrow">{{ tr('JRSpeed · Yordam') }}</span>
+ <h1 class="ttl">{{ tr("Biz bilan bog'lanish") }}</h1>
+ <p>{{ tr("Sayt ishlashi, maxfiylik yoki hisobingiz bo'yicha savol va takliflaringiz bo'lsa, bizga yozing. Muammoni tezroq aniqlash uchun sahifa manzili va xato matnini xabaringizda ko'rsating; parolingizni yubormang.") }}</p>
  {% if contact_email %}
  <div class="contact-card">
   <span class="contact-icon">✉</span>
-  <div><h2>Email orqali</h2><p><a href="mailto:{{ contact_email }}">{{ contact_email }}</a></p><p class="muted">Javob berish muddati murojaatlar soniga qarab farq qilishi mumkin.</p></div>
+  <div><h2>{{ tr('Email orqali') }}</h2><p><a href="mailto:{{ contact_email }}">{{ contact_email }}</a></p><p class="muted">{{ tr('Javob berish muddati murojaatlar soniga qarab farq qilishi mumkin.') }}</p></div>
  </div>
- <a class="btn" href="mailto:{{ contact_email }}?subject=JRSpeed%20bo%27yicha%20savol">Email yozish</a>
+ <a class="btn" href="mailto:{{ contact_email }}?subject=JRSpeed%20bo%27yicha%20savol">{{ tr('Email yozish') }}</a>
  {% else %}
- <div class="flash">Aloqa emaili hali sozlanmagan. Sayt administratori deploy muhitida <code>CONTACT_EMAIL</code> qiymatini belgilashi kerak.</div>
+ <div class="flash">{{ tr('Aloqa emaili hali sozlanmagan. Sayt administratori deploy muhitida CONTACT_EMAIL qiymatini belgilashi kerak.') }}</div>
  {% endif %}
- <p class="muted contact-privacy">Shaxsiy ma'lumotlar bilan ishlash haqida <a href="{{ url_for('privacy') }}">Maxfiylik siyosati</a>ni o'qing.</p>
+ <p class="muted contact-privacy">{{ tr("Shaxsiy ma'lumotlar bilan ishlash haqida") }} <a href="{{ url_for('privacy') }}">{{ tr('Maxfiylik siyosati') }}</a>{{ tr('ni o‘qing.') }}</p>
 </section>
 {% endblock %}

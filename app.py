@@ -1,6 +1,9 @@
 import os, re, secrets, sqlite3, time
+from datetime import timedelta
 from functools import wraps
+from urllib.parse import urlsplit
 from flask import Flask, g, render_template, request, redirect, url_for, session, flash, jsonify, abort, send_from_directory
+from translations import JS_TRANSLATION_KEYS, LANGUAGES, TRANSLATIONS
 from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
 
@@ -20,6 +23,8 @@ app.secret_key = secret_key or "change-me-in-production"
 app.config["MAX_CONTENT_LENGTH"] = 24 * 1024 * 1024
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+app.config["SESSION_COOKIE_SECURE"] = ON_VERCEL
+app.permanent_session_lifetime = timedelta(days=30)
 
 # mode: (nomi, birlik, agregatsiya, maksimal ruxsat etilgan qiymat)
 MODES = {
@@ -27,6 +32,17 @@ MODES = {
     "distance": ("Masofa", "km", "SUM", 100),
     "kick": ("Zarba kuchi", "km/h", "MAX", 150),
 }
+
+def tr(text):
+    language = session.get("language", "uz")
+    return TRANSLATIONS.get(language, {}).get(text, text)
+
+def translated_modes():
+    return {
+        key: (tr(info[0]), info[1], info[2], info[3])
+        for key, info in MODES.items()
+    }
+
 ALLOWED_IMG = {"png", "jpg", "jpeg", "webp", "gif"}
 MEDIA_EXTENSIONS = {
     "image": ALLOWED_IMG,
@@ -94,7 +110,27 @@ def load_user():
 
 @app.context_processor
 def inject():
-    return dict(user=g.user, MODES=MODES, ago=ago)
+    return dict(
+        user=g.user,
+        MODES=translated_modes(),
+        ago=ago,
+        tr=tr,
+        current_language=session.get("language", "uz"),
+        languages=LANGUAGES,
+        js_translations={key: tr(key) for key in JS_TRANSLATION_KEYS},
+    )
+
+@app.route("/language", methods=["POST"])
+def set_language():
+    language = request.form.get("language", "")
+    if language in LANGUAGES:
+        session["language"] = language
+        session.permanent = True
+    target = request.form.get("next", "/")
+    parsed = urlsplit(target)
+    if parsed.netloc or not parsed.path.startswith("/") or parsed.path.startswith("//") or "\\" in parsed.path:
+        target = url_for("home")
+    return redirect(target)
 
 @app.route("/uploads/<path:filename>")
 def uploaded_file(filename):
@@ -102,9 +138,9 @@ def uploaded_file(filename):
 
 def ago(ts):
     d = int(time.time()) - ts
-    if d < 60: return "hozir"
-    if d < 3600: return f"{d // 60} daqiqa oldin"
-    if d < 86400: return f"{d // 3600} soat oldin"
+    if d < 60: return tr("hozir")
+    if d < 3600: return tr("{n} daqiqa oldin").format(n=d // 60)
+    if d < 86400: return tr("{n} soat oldin").format(n=d // 3600)
     return time.strftime("%d.%m.%Y", time.localtime(ts))
 
 def login_required(f):
@@ -112,7 +148,7 @@ def login_required(f):
     def w(*a, **k):
         if not g.user:
             if request.path.startswith("/api/"):
-                return jsonify(error="Avval tizimga kiring"), 401
+                return jsonify(error=tr("Avval tizimga kiring")), 401
             return redirect(url_for("login", next=request.path))
         return f(*a, **k)
     return w
@@ -168,8 +204,6 @@ def user_stats(uid):
 @app.route("/")
 def home():
     totals = q("SELECT (SELECT COUNT(*) FROM users) u,(SELECT COUNT(*) FROM results) r", one=True)
-    if not g.user:
-        return render_template("home.html", boards=None, totals=totals)
     boards = {m: leaderboard(m, 5) for m in MODES}
     return render_template("home.html", boards=boards, totals=totals)
 
@@ -204,6 +238,7 @@ def register():
         cur = run("INSERT INTO users(first_name,last_name,phone,email,password,created) VALUES(?,?,?,?,?,?)",
                   (f["first_name"], f["last_name"], phone, f["email"].lower(), generate_password_hash(pw), int(time.time())))
         session["uid"] = cur.lastrowid
+        session.permanent = True
         return redirect(url_for("profile"))
     return render_template("auth.html", mode="register", f={})
 
@@ -216,6 +251,7 @@ def login():
         u = q("SELECT * FROM users WHERE phone=? OR email=?", (norm_phone(ident) or "-", ident.lower()), one=True)
         if u and check_password_hash(u["password"], pw):
             session.clear(); session["uid"] = u["id"]
+            session.permanent = True
             nxt = request.args.get("next", "")
             return redirect(nxt if nxt.startswith("/") and not nxt.startswith("//") else url_for("profile"))
         flash("Telefon/email yoki parol noto'g'ri.", "err")
@@ -228,14 +264,14 @@ def logout():
     session.clear(); return redirect(url_for("home"))
 
 @app.route("/<mode>")
-@login_required
 def tracker(mode):
     if mode not in MODES: abort(404)
     rank = mine = None
     if g.user:
         rank, _ = my_rank(mode, g.user["id"])
         mine = q("SELECT * FROM results WHERE user_id=? AND mode=? ORDER BY id DESC LIMIT 8", (g.user["id"], mode))
-    return render_template("tracker.html", mode=mode, info=MODES[mode], board=leaderboard(mode), rank=rank, mine=mine)
+    info = (tr(MODES[mode][0]), MODES[mode][1], MODES[mode][2], MODES[mode][3])
+    return render_template("tracker.html", mode=mode, info=info, board=leaderboard(mode), rank=rank, mine=mine)
 
 @app.route("/api/result", methods=["POST"])
 @login_required
@@ -243,9 +279,9 @@ def api_result():
     d = request.get_json(silent=True) or {}
     mode = d.get("mode")
     try: val = round(float(d.get("value")), 2)
-    except (TypeError, ValueError): return jsonify(error="Noto'g'ri qiymat"), 400
+    except (TypeError, ValueError): return jsonify(error=tr("Noto'g'ri qiymat")), 400
     if mode not in MODES or not (0 < val <= MODES[mode][3]):
-        return jsonify(error="Qiymat ruxsat etilgan oraliqdan tashqarida"), 400
+        return jsonify(error=tr("Qiymat ruxsat etilgan oraliqdan tashqarida")), 400
     run("INSERT INTO results(user_id,mode,value,created) VALUES(?,?,?,?)", (g.user["id"], mode, val, int(time.time())))
     rank, total = my_rank(mode, g.user["id"])
     return jsonify(ok=True, rank=rank, total=total)
@@ -334,14 +370,18 @@ def api_chat(uid):
         try:
             after = max(0, int(request.args.get("after", "0")))
         except ValueError:
-            return jsonify(error="Noto'g'ri xabar raqami"), 400
-        rows = q("""SELECT m.id,m.sender_id,m.body,m.media,m.media_type,m.created,
-                           u.first_name,u.last_name
-                    FROM messages m JOIN users u ON u.id=m.sender_id
-                    WHERE ((m.sender_id=? AND m.recipient_id=?) OR
-                           (m.sender_id=? AND m.recipient_id=?)) AND m.id>?
-                    ORDER BY m.id LIMIT 100""",
-                 (g.user["id"], uid, uid, g.user["id"], after))
+            return jsonify(error=tr("Noto'g'ri xabar raqami")), 400
+        pair = """SELECT m.id,m.sender_id,m.body,m.media,m.media_type,m.created,
+                         u.first_name,u.last_name
+                  FROM messages m JOIN users u ON u.id=m.sender_id
+                  WHERE ((m.sender_id=? AND m.recipient_id=?) OR
+                         (m.sender_id=? AND m.recipient_id=?))"""
+        pair_args = (g.user["id"], uid, uid, g.user["id"])
+        if after == 0:
+            rows = q(pair + " ORDER BY m.id DESC LIMIT 100", pair_args)
+            rows.reverse()
+        else:
+            rows = q(pair + " AND m.id>? ORDER BY m.id LIMIT 100", pair_args + (after,))
         return jsonify(messages=[{
             "id": row["id"], "sender_id": row["sender_id"], "body": row["body"],
             "media_type": row["media_type"],
@@ -353,9 +393,9 @@ def api_chat(uid):
     try:
         media, media_type = save_media(request.files.get("media"), {"image", "video", "audio"})
     except ValueError as exc:
-        return jsonify(error=str(exc)), 400
+        return jsonify(error=tr(str(exc))), 400
     if not body and not media:
-        return jsonify(error="Xabar matni yoki fayl yuboring."), 400
+        return jsonify(error=tr("Xabar matni yoki fayl yuboring.")), 400
     cur = run("INSERT INTO messages(sender_id,recipient_id,body,media,media_type,created) VALUES(?,?,?,?,?,?)",
               (g.user["id"], uid, body, media, media_type, int(time.time())))
     return jsonify(ok=True, id=cur.lastrowid)
@@ -409,7 +449,7 @@ def nf(_): return render_template("auth.html", mode="404", f={}), 404
 def too_large(_):
     message = "Fayl hajmi 24 MB dan oshmasligi kerak."
     if request.path.startswith("/api/"):
-        return jsonify(error=message), 413
+        return jsonify(error=tr(message)), 413
     flash(message, "err")
     return redirect(request.referrer or url_for("profile"))
 

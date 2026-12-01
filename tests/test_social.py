@@ -1,5 +1,8 @@
+import html
 import io
+import json
 import os
+import re
 import tempfile
 import time
 import unittest
@@ -38,8 +41,10 @@ class SocialFeatureTests(unittest.TestCase):
         response = self.client.get("/")
         self.assertEqual(response.status_code, 200)
         self.assertIn(b"Yugurishdan oldin qizish", response.data)
-        self.assertIn(b"Ro'yxatdan o'tish", response.data)
+        self.assertIn("Ro'yxatdan o'tish", html.unescape(response.get_data(as_text=True)))
         self.assertIn(b"Kirish", response.data)
+        for mode in (b"/speed", b"/distance", b"/kick"):
+            self.assertIn(b'href="' + mode + b'"', response.data)
         self.assertIn(b"Maxfiylik siyosati", response.data)
         expected_meta = b'content="EP3qwiJ7qO3vdvylOfYWREA1QGnwQUI5ZXmH1PH69w4"'
         self.assertIn(expected_meta, response.data)
@@ -171,11 +176,48 @@ class SocialFeatureTests(unittest.TestCase):
         self.assertEqual(page.status_code, 200)
         self.assertIn(b"Runner25 Test", page.data)
 
-    def test_rankings_require_login(self):
+    def test_public_rankings_hide_private_contact_data(self):
+        with site.app.app_context():
+            site.run("INSERT INTO results(user_id,mode,value,created) VALUES(?,?,?,?)",
+                     (1, "speed", 9.5, int(time.time())))
         response = self.client.get("/speed")
-        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"Ali Test", response.data)
+        self.assertNotIn(b"+998901111111", response.data)
+        self.assertNotIn(b"+998901111111@example.test", response.data)
+        homepage = self.client.get("/")
+        self.assertIn(b"Ali Test", homepage.data)
+        for path in ("/distance", "/kick"):
+            self.assertEqual(self.client.get(path).status_code, 200)
+        self.assertEqual(self.client.post("/api/result", json={"mode": "speed", "value": 10}).status_code, 401)
         self.login_as(1)
         self.assertEqual(self.client.get("/speed").status_code, 200)
+
+    def test_chat_initial_load_returns_latest_messages(self):
+        with site.app.app_context():
+            for index in range(110):
+                site.run(
+                    "INSERT INTO messages(sender_id,recipient_id,body,created) VALUES(?,?,?,?)",
+                    (1, 2, str(index), index),
+                )
+        self.login_as(1)
+        response = self.client.get("/api/chat/2?after=0")
+        self.assertEqual(response.status_code, 200)
+        messages = response.get_json()["messages"]
+        self.assertEqual(len(messages), 100)
+        self.assertEqual(messages[0]["body"], "10")
+        self.assertEqual(messages[-1]["body"], "109")
+
+    def test_phone_login_persists_session(self):
+        response = self.client.post("/login", data={
+            "ident": "+998 90 111 11 11",
+            "password": "testpass",
+        })
+        self.assertEqual(response.status_code, 302)
+        with self.client.session_transaction() as session:
+            self.assertEqual(session["uid"], 1)
+            self.assertTrue(session.permanent)
+        self.assertEqual(self.client.get("/profile").status_code, 200)
 
     def test_mobile_navigation_and_settings_home_link(self):
         self.login_as(1)
@@ -188,9 +230,37 @@ class SocialFeatureTests(unittest.TestCase):
         response = self.client.get("/blog")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data.count(b'class="blog-article"'), 8)
-        self.assertEqual(response.data.count(b"O'qish vaqti:"), 8)
+        self.assertEqual(response.data.count(b'class="reading-time"'), 8)
         self.assertIn(b'Maqolalar', response.data)
         self.assertIn(b'content="EP3qwiJ7qO3vdvylOfYWREA1QGnwQUI5ZXmH1PH69w4" />', response.data)
+
+    def test_language_switch_translates_pages_and_api_responses(self):
+        response = self.client.post("/language", data={"language": "ru", "next": "/blog"})
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.headers["Location"], "/blog")
+        page = self.client.get("/blog")
+        self.assertEqual(page.status_code, 200)
+        self.assertIn(b'<html lang="ru">', page.data)
+        self.assertIn("Список статей".encode(), page.data)
+        translations_json = re.search(
+            rb"window\.JRSPEED_TRANSLATIONS = (.*);</script>",
+            page.data,
+        ).group(1)
+        self.assertEqual(
+            json.loads(translations_json)["GPS signal zaif..."],
+            "Слабый сигнал GPS...",
+        )
+
+        self.login_as(1)
+        result = self.client.post("/api/result", json={"mode": "speed", "value": 100})
+        self.assertEqual(result.status_code, 400)
+        self.assertEqual(result.get_json()["error"], "Значение вне допустимого диапазона.")
+
+        unsafe_redirect = self.client.post("/language", data={
+            "language": "en",
+            "next": "https://example.com/",
+        })
+        self.assertEqual(unsafe_redirect.headers["Location"], "/")
 
 
 if __name__ == "__main__":

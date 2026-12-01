@@ -1,91 +1,91 @@
 {% extends "base.html" %}
-{% block title %}Maqolalar{% endblock %}
+{% block title %}{{ tr('Maqolalar') }}{% endblock %}
 {% block content %}
 <header class="blog-hero">
- <span class="eyebrow">JRSpeed · Sport va mashg'ulot</span>
- <h1 class="ttl">Maqolalar</h1>
- <p>Yugurish, tezlik, chidamlilik va futbol texnikasi bo'yicha amaliy tavsiyalar. Rejani o'z tayyorgarligingiz va sharoitingizga moslang.</p>
- <a class="btn sm ghost" href="{{ url_for('home') }}">Bosh sahifa</a>
+ <span class="eyebrow">{{ tr("JRSpeed · Sport va mashg'ulot") }}</span>
+ <h1 class="ttl">{{ tr('Maqolalar') }}</h1>
+ <p>{{ tr("Yugurish, tezlik, chidamlilik va futbol texnikasi bo'yicha amaliy tavsiyalar. Rejani o'z tayyorgarligingiz va sharoitingizga moslang.") }}</p>
+ <a class="btn sm ghost" href="{{ url_for('home') }}">{{ tr('Bosh sahifa') }}</a>
 </header>
 
-<nav class="blog-index panel" aria-label="Maqolalar ro'yxati">
- <h2>Maqolalar ro'yxati</h2>
+<nav class="blog-index panel" aria-label="{{ tr('Maqolalar ro‘yxati') }}">
+ <h2>{{ tr("Maqolalar ro'yxati") }}</h2>
  <ol>
-  <li><a href="#maqola-1">Yugurish tezligini oshirish: bosqichma-bosqich reja</a><span>6 daqiqa</span></li>
-  <li><a href="#maqola-2">Tezlanish va sprint texnikasini mashq qilish</a><span>5 daqiqa</span></li>
-  <li><a href="#maqola-3">Yugurish qadami, gavda holati va qo'l harakati</a><span>5 daqiqa</span></li>
-  <li><a href="#maqola-4">Masofaga chidamlilikni asta-sekin rivojlantirish</a><span>6 daqiqa</span></li>
-  <li><a href="#maqola-5">Uzoq yugurishda tempni to'g'ri taqsimlash</a><span>5 daqiqa</span></li>
-  <li><a href="#maqola-6">Futbolda zarba texnikasining asosiy bosqichlari</a><span>6 daqiqa</span></li>
-  <li><a href="#maqola-7">Zarba uchun kuch va muvozanatni rivojlantirish</a><span>5 daqiqa</span></li>
-  <li><a href="#maqola-8">Qizish, tiklanish va mashg'ulot kundaligi</a><span>6 daqiqa</span></li>
+  <li><a href="#maqola-1">{{ tr('Yugurish tezligini oshirish: bosqichma-bosqich reja') }}</a><span>{{ tr('6 daqiqa') }}</span></li>
+  <li><a href="#maqola-2">{{ tr('Tezlanish va sprint texnikasini mashq qilish') }}</a><span>{{ tr('5 daqiqa') }}</span></li>
+  <li><a href="#maqola-3">{{ tr("Yugurish qadami, gavda holati va qo'l harakati") }}</a><span>{{ tr('5 daqiqa') }}</span></li>
+  <li><a href="#maqola-4">{{ tr('Masofaga chidamlilikni asta-sekin rivojlantirish') }}</a><span>{{ tr('6 daqiqa') }}</span></li>
+  <li><a href="#maqola-5">{{ tr("Uzoq yugurishda tempni to'g'ri taqsimlash") }}</a><span>{{ tr('5 daqiqa') }}</span></li>
+  <li><a href="#maqola-6">{{ tr('Futbolda zarba texnikasining asosiy bosqichlari') }}</a><span>{{ tr('6 daqiqa') }}</span></li>
+  <li><a href="#maqola-7">{{ tr('Zarba uchun kuch va muvozanatni rivojlantirish') }}</a><span>{{ tr('5 daqiqa') }}</span></li>
+  <li><a href="#maqola-8">{{ tr("Qizish, tiklanish va mashg'ulot kundaligi") }}</a><span>{{ tr('6 daqiqa') }}</span></li>
  </ol>
 </nav>
 
-<section class="blog-list" aria-label="Sport va mashg'ulot maqolalari">
+<section class="blog-list" aria-label="{{ tr('Sport va mashg‘ulot maqolalari') }}">
  <article class="blog-article" id="maqola-1">
-  <span class="article-number">01 · TEZLIK</span>
-  <h2>Yugurish tezligini oshirish: bosqichma-bosqich reja</h2>
-  <p class="reading-time">O'qish vaqti: 6 daqiqa</p>
-  <p>Tezlikni rivojlantirish har safar bor kuch bilan yugurish degani emas. Avval muntazam yengil yugurish orqali umumiy tayyorgarlikni shakllantiring. Haftalik jadvalga bir yoki ikkita sifatli mashg'ulot qo'shib, qolgan yugurishlarni suhbatlashish mumkin bo'lgan yengil sur'atda bajaring. Har bir mashg'ulot orasida tiklanish uchun vaqt qoldiring.</p>
-  <p>Tezlik mashg'ulotidan oldin 10–15 daqiqa yengil yuguring va dinamik qizish qiling. Keyin, masalan, 4–6 marta 20 soniyalik tezlanishni bajaring; takrorlar orasida yuring yoki juda sekin yugurib dam oling. Dastlab takrorlar sonini kam tuting, tanangiz moslashgani sari asta-sekin oshiring.</p>
-  <p>Tez yugurish paytida harakat shakli buzilsa, to'xtab dam oling. Natijalarni har kungi rekord bilan emas, bir xil yo'nalish va o'xshash sharoitdagi bir necha mashg'ulot asosida taqqoslang. JRSpeed GPS o'lchoviga joylashuv, telefon sensori va atrof-muhit ta'sir qilishi mumkin, shuning uchun uni taxminiy ko'rsatkich sifatida qabul qiling.</p>
+  <span class="article-number">{{ tr('01 · TEZLIK') }}</span>
+  <h2>{{ tr('Yugurish tezligini oshirish: bosqichma-bosqich reja') }}</h2>
+  <p class="reading-time">{{ tr("O'qish vaqti: 6 daqiqa") }}</p>
+  <p>{{ tr("Tezlikni rivojlantirish har safar bor kuch bilan yugurish degani emas. Avval muntazam yengil yugurish orqali umumiy tayyorgarlikni shakllantiring. Haftalik jadvalga bir yoki ikkita sifatli mashg'ulot qo'shib, qolgan yugurishlarni suhbatlashish mumkin bo'lgan yengil sur'atda bajaring. Har bir mashg'ulot orasida tiklanish uchun vaqt qoldiring.") }}</p>
+  <p>{{ tr("Tezlik mashg'ulotidan oldin 10–15 daqiqa yengil yuguring va dinamik qizish qiling. Keyin, masalan, 4–6 marta 20 soniyalik tezlanishni bajaring; takrorlar orasida yuring yoki juda sekin yugurib dam oling. Dastlab takrorlar sonini kam tuting, tanangiz moslashgani sari asta-sekin oshiring.") }}</p>
+  <p>{{ tr("Tez yugurish paytida harakat shakli buzilsa, to'xtab dam oling. Natijalarni har kungi rekord bilan emas, bir xil yo'nalish va o'xshash sharoitdagi bir necha mashg'ulot asosida taqqoslang. JRSpeed GPS o'lchoviga joylashuv, telefon sensori va atrof-muhit ta'sir qilishi mumkin, shuning uchun uni taxminiy ko'rsatkich sifatida qabul qiling.") }}</p>
  </article>
  <article class="blog-article" id="maqola-2">
-  <span class="article-number">02 · SPRINT</span>
-  <h2>Tezlanish va sprint texnikasini mashq qilish</h2>
-  <p class="reading-time">O'qish vaqti: 5 daqiqa</p>
-  <p>Sprintning boshlanishida maqsad — kuchli turtki va nazoratli tezlanish. Biroz oldinga engashing, gavdani barqaror tuting va dastlabki qadamlarni kuchli, ammo boshqariladigan tarzda qo'ying. Oyoqni oldinga haddan tashqari cho'zib tushirish o'rniga, tanaga yaqinroq qo'yib, yerni orqaga itarishga e'tibor qarating.</p>
-  <p>Mashqda 10–20 metrli qisqa tezlanishlardan foydalanish mumkin. Har bir takrorni maksimal kuch bilan bajarish shart emas: avval o'rtacha tezlikdan boshlang va texnikani saqlagan holda oshiring. Takrorlar orasida nafas tinchiguncha yetarlicha dam oling. Charchoq ustida sifatsiz yugurishdan ko'ra kamroq, sifatli takror bajarish foydaliroq.</p>
-  <p>Boshlashdan oldin yo'l bo'sh va qoplama sirpanchiq emasligini tekshiring. Sprint vaqtida telefonni qo'lda ushlamang va ekranga qaramang; uni xavfsiz joyga qo'ying. Keskin og'riq yoki bosh aylanishi sezilsa, mashqni to'xtating. Tezlikni asta oshiring, ayniqsa sprint mashqlarini endi boshlayotgan bo'lsangiz.</p>
+  <span class="article-number">{{ tr('02 · SPRINT') }}</span>
+  <h2>{{ tr('Tezlanish va sprint texnikasini mashq qilish') }}</h2>
+  <p class="reading-time">{{ tr("O'qish vaqti: 5 daqiqa") }}</p>
+  <p>{{ tr("Sprintning boshlanishida maqsad — kuchli turtki va nazoratli tezlanish. Biroz oldinga engashing, gavdani barqaror tuting va dastlabki qadamlarni kuchli, ammo boshqariladigan tarzda qo'ying. Oyoqni oldinga haddan tashqari cho'zib tushirish o'rniga, tanaga yaqinroq qo'yib, yerni orqaga itarishga e'tibor qarating.") }}</p>
+  <p>{{ tr("Mashqda 10–20 metrli qisqa tezlanishlardan foydalanish mumkin. Har bir takrorni maksimal kuch bilan bajarish shart emas: avval o'rtacha tezlikdan boshlang va texnikani saqlagan holda oshiring. Takrorlar orasida nafas tinchiguncha yetarlicha dam oling. Charchoq ustida sifatsiz yugurishdan ko'ra kamroq, sifatli takror bajarish foydaliroq.") }}</p>
+  <p>{{ tr("Boshlashdan oldin yo'l bo'sh va qoplama sirpanchiq emasligini tekshiring. Sprint vaqtida telefonni qo'lda ushlamang va ekranga qaramang; uni xavfsiz joyga qo'ying. Keskin og'riq yoki bosh aylanishi sezilsa, mashqni to'xtating. Tezlikni asta oshiring, ayniqsa sprint mashqlarini endi boshlayotgan bo'lsangiz.") }}</p>
  </article>
  <article class="blog-article" id="maqola-3">
-  <span class="article-number">03 · YUGURISH TEXNIKASI</span>
-  <h2>Yugurish qadami, gavda holati va qo'l harakati</h2>
-  <p class="reading-time">O'qish vaqti: 5 daqiqa</p>
-  <p>Yugurishdagi qulay holat kuchni tejash va harakatni boshqarishga yordam beradi. Nigohni oldinga qarating, yelkalarni bo'sh tuting, gavdani tabiiy tik holatda saqlang. Belni ortiqcha bukish yoki orqaga qayirish shart emas. Qo'llarni tirsakdan yengil bukib, oldinga-orqaga erkin harakatlantiring; ularni tananing o'rta chizig'idan keskin o'tkazmang.</p>
-  <p>Qadamni ataylab haddan tashqari uzaytirish ko'pincha ritmni buzadi. Oyoq tanadan ancha oldinda yerga tushsa, harakat noqulaylashishi mumkin. Tabiiy qadamni topib, oyoqni gavdaga nisbatan yaqinroq tushirishga urinib ko'ring. Hamma uchun bir xil qadam tezligi yoki uslubi yo'q — bo'y, tezlik va tajriba ham bunga ta'sir qiladi.</p>
-  <p>Texnikani yaxshilashda bir mashg'ulotda faqat bitta jihatni kuzating: masalan, yelkalarni bo'sh tutish yoki qadamning yerga tushishini. Qisqa video yoki murabbiy fikri yordam berishi mumkin. O'zgarish og'riq yoki noqulaylik keltirsa, uni majburlamang; sur'atni pasaytirib, zarur bo'lsa mutaxassis bilan maslahat qiling.</p>
+  <span class="article-number">{{ tr('03 · YUGURISH TEXNIKASI') }}</span>
+  <h2>{{ tr("Yugurish qadami, gavda holati va qo'l harakati") }}</h2>
+  <p class="reading-time">{{ tr("O'qish vaqti: 5 daqiqa") }}</p>
+  <p>{{ tr("Yugurishdagi qulay holat kuchni tejash va harakatni boshqarishga yordam beradi. Nigohni oldinga qarating, yelkalarni bo'sh tuting, gavdani tabiiy tik holatda saqlang. Belni ortiqcha bukish yoki orqaga qayirish shart emas. Qo'llarni tirsakdan yengil bukib, oldinga-orqaga erkin harakatlantiring; ularni tananing o'rta chizig'idan keskin o'tkazmang.") }}</p>
+  <p>{{ tr("Qadamni ataylab haddan tashqari uzaytirish ko'pincha ritmni buzadi. Oyoq tanadan ancha oldinda yerga tushsa, harakat noqulaylashishi mumkin. Tabiiy qadamni topib, oyoqni gavdaga nisbatan yaqinroq tushirishga urinib ko'ring. Hamma uchun bir xil qadam tezligi yoki uslubi yo'q — bo'y, tezlik va tajriba ham bunga ta'sir qiladi.") }}</p>
+  <p>{{ tr("Texnikani yaxshilashda bir mashg'ulotda faqat bitta jihatni kuzating: masalan, yelkalarni bo'sh tutish yoki qadamning yerga tushishini. Qisqa video yoki murabbiy fikri yordam berishi mumkin. O'zgarish og'riq yoki noqulaylik keltirsa, uni majburlamang; sur'atni pasaytirib, zarur bo'lsa mutaxassis bilan maslahat qiling.") }}</p>
  </article>
  <article class="blog-article" id="maqola-4">
-  <span class="article-number">04 · CHIDAMLILIK</span>
-  <h2>Masofaga chidamlilikni asta-sekin rivojlantirish</h2>
-  <p class="reading-time">O'qish vaqti: 6 daqiqa</p>
-  <p>Uzoqroq masofani bosib o'tish qobiliyati muntazam va moslashtirilgan mashqlar bilan rivojlanadi. Haftada bir necha marta yengil yugurish yoki tez yurishdan boshlang. Yengil sur'atda nafas haddan tashqari qisilib ketmasligi, qisqa gap ayta olishingiz foydali mezon bo'lishi mumkin. Yangi boshlovchilar yugurish va yurishni navbatlashtirishi mumkin.</p>
-  <p>Avval mashg'ulot jadvalini muntazam qiling, keyin umumiy vaqt yoki masofani oz-ozdan oshiring. Yuklamani har hafta keskin ko'paytirmang; tana holati, uyqu va tiklanishni kuzating. Og'ir mashg'ulotdan keyin yengil kun yoki dam olishni rejalashtirish navbatdagi mashqni sifatli bajarishga yordam beradi.</p>
-  <p>GPS masofani baland binolar, daraxtlar va qurilmaning joylashuvi sababli boshqacha ko'rsatishi mumkin. Bir xil yo'nalishda bir necha marta yugurib, faqat bitta kun natijasiga emas, vaqt o'tishi bilan shakllangan tendensiyaga qarang. G'ayrioddiy charchoq yoki uzoq davom etadigan og'riq bo'lsa, yuklamani kamaytiring va zaruratda mutaxassisga murojaat qiling.</p>
+  <span class="article-number">{{ tr('04 · CHIDAMLILIK') }}</span>
+  <h2>{{ tr('Masofaga chidamlilikni asta-sekin rivojlantirish') }}</h2>
+  <p class="reading-time">{{ tr("O'qish vaqti: 6 daqiqa") }}</p>
+  <p>{{ tr("Uzoqroq masofani bosib o'tish qobiliyati muntazam va moslashtirilgan mashqlar bilan rivojlanadi. Haftada bir necha marta yengil yugurish yoki tez yurishdan boshlang. Yengil sur'atda nafas haddan tashqari qisilib ketmasligi, qisqa gap ayta olishingiz foydali mezon bo'lishi mumkin. Yangi boshlovchilar yugurish va yurishni navbatlashtirishi mumkin.") }}</p>
+  <p>{{ tr("Avval mashg'ulot jadvalini muntazam qiling, keyin umumiy vaqt yoki masofani oz-ozdan oshiring. Yuklamani har hafta keskin ko'paytirmang; tana holati, uyqu va tiklanishni kuzating. Og'ir mashg'ulotdan keyin yengil kun yoki dam olishni rejalashtirish navbatdagi mashqni sifatli bajarishga yordam beradi.") }}</p>
+  <p>{{ tr("GPS masofani baland binolar, daraxtlar va qurilmaning joylashuvi sababli boshqacha ko'rsatishi mumkin. Bir xil yo'nalishda bir necha marta yugurib, faqat bitta kun natijasiga emas, vaqt o'tishi bilan shakllangan tendensiyaga qarang. G'ayrioddiy charchoq yoki uzoq davom etadigan og'riq bo'lsa, yuklamani kamaytiring va zaruratda mutaxassisga murojaat qiling.") }}</p>
  </article>
  <article class="blog-article" id="maqola-5">
-  <span class="article-number">05 · SUR'ATNI BOSHQARISH</span>
-  <h2>Uzoq yugurishda tempni to'g'ri taqsimlash</h2>
-  <p class="reading-time">O'qish vaqti: 5 daqiqa</p>
-  <p>Uzoq yugurishning boshida haddan tashqari tez ketish oxirgi qismini qiyinlashtiradi. Dastlabki daqiqalarda xotirjam boshlang, nafas va umumiy holatingizni kuzating. Tepalik, shamol yoki issiq ob-havoda bir xil tezlikni majburlash o'rniga, kuch sarfini bir maromda saqlashga harakat qiling.</p>
-  <p>Sur'atni his qilish uchun ayrim mashg'ulotlarni gaplashish mumkin bo'lgan barqaror tezlikda bajaring. Tajribali yuguruvchi rejalashtirilgan masofaning oxirgi qismida tezlikni biroz oshirishni sinab ko'rishi mumkin. Buni har safar qilish shart emas: yengil mashg'ulotlar rostdan ham yengil bo'lib qolishi va tiklanishga imkon berishi kerak.</p>
-  <p>Soat yoki GPS ma'lumotini yo'nalish va ob-havo bilan birga ko'ring. Turli kunlarda, turli marshrut va sharoitda olingan natijalarni to'g'ridan-to'g'ri taqqoslash chalg'itishi mumkin. Mashg'ulotdan so'ng boshida, o'rtasida va oxirida o'zingizni qanday his qilganingizni yozib qo'ying; bu keyingi safar kuchni to'g'ri taqsimlashga yordam beradi.</p>
+  <span class="article-number">{{ tr("05 · SUR'ATNI BOSHQARISH") }}</span>
+  <h2>{{ tr("Uzoq yugurishda tempni to'g'ri taqsimlash") }}</h2>
+  <p class="reading-time">{{ tr("O'qish vaqti: 5 daqiqa") }}</p>
+  <p>{{ tr("Uzoq yugurishning boshida haddan tashqari tez ketish oxirgi qismini qiyinlashtiradi. Dastlabki daqiqalarda xotirjam boshlang, nafas va umumiy holatingizni kuzating. Tepalik, shamol yoki issiq ob-havoda bir xil tezlikni majburlash o'rniga, kuch sarfini bir maromda saqlashga harakat qiling.") }}</p>
+  <p>{{ tr("Sur'atni his qilish uchun ayrim mashg'ulotlarni gaplashish mumkin bo'lgan barqaror tezlikda bajaring. Tajribali yuguruvchi rejalashtirilgan masofaning oxirgi qismida tezlikni biroz oshirishni sinab ko'rishi mumkin. Buni har safar qilish shart emas: yengil mashg'ulotlar rostdan ham yengil bo'lib qolishi va tiklanishga imkon berishi kerak.") }}</p>
+  <p>{{ tr("Soat yoki GPS ma'lumotini yo'nalish va ob-havo bilan birga ko'ring. Turli kunlarda, turli marshrut va sharoitda olingan natijalarni to'g'ridan-to'g'ri taqqoslash chalg'itishi mumkin. Mashg'ulotdan so'ng boshida, o'rtasida va oxirida o'zingizni qanday his qilganingizni yozib qo'ying; bu keyingi safar kuchni to'g'ri taqsimlashga yordam beradi.") }}</p>
  </article>
  <article class="blog-article" id="maqola-6">
-  <span class="article-number">06 · FUTBOL</span>
-  <h2>Futbolda zarba texnikasining asosiy bosqichlari</h2>
-  <p class="reading-time">O'qish vaqti: 6 daqiqa</p>
-  <p>Futboldagi zarba faqat oyoq kuchiga bog'liq emas. Tayanch oyoq, tosning burilishi, muvozanat va to'pga tegish nuqtasi ham natijaga ta'sir qiladi. Mashqni to'p qimirlamaydigan, maydon esa xavfsiz joyda boshlang. Tayanch oyoqni to'p yoniga barqaror qo'ying va oyoq uchini mo'ljallangan yo'nalishga qaratishga harakat qiling.</p>
-  <p>Tepadigan oyoq to'pig'ini nazorat qilib, avval to'pni oyoqning ustki qismi yoki ichki tomoni bilan yengil tepishni mashq qiling. Qaysi qism bilan tegishingiz to'pning yo'nalishi va parvoziga ta'sir qiladi. Gavda holatini zarba maqsadiga moslang: to'pni ko'tarish yoki pastroq yo'naltirish uchun tana va oyoq holati farq qilishi mumkin.</p>
-  <p>Tegishdan keyin oyoq harakatini mo'ljal tomonga tabiiy davom ettiring. Avval yaqin masofada aniqlikka e'tibor bering, keyin kuchni asta oshiring. Harakatlanayotgan to'p yoki qarshilik bilan mashqni faqat xavfsiz maydonda, murabbiy ko'rsatmalariga amal qilib bajaring. Og'riq paydo bo'lsa, mashqni to'xtating va dam oling.</p>
+  <span class="article-number">{{ tr('06 · FUTBOL') }}</span>
+  <h2>{{ tr('Futbolda zarba texnikasining asosiy bosqichlari') }}</h2>
+  <p class="reading-time">{{ tr("O'qish vaqti: 6 daqiqa") }}</p>
+  <p>{{ tr("Futboldagi zarba faqat oyoq kuchiga bog'liq emas. Tayanch oyoq, tosning burilishi, muvozanat va to'pga tegish nuqtasi ham natijaga ta'sir qiladi. Mashqni to'p qimirlamaydigan, maydon esa xavfsiz joyda boshlang. Tayanch oyoqni to'p yoniga barqaror qo'ying va oyoq uchini mo'ljallangan yo'nalishga qaratishga harakat qiling.") }}</p>
+  <p>{{ tr("Tepadigan oyoq to'pig'ini nazorat qilib, avval to'pni oyoqning ustki qismi yoki ichki tomoni bilan yengil tepishni mashq qiling. Qaysi qism bilan tegishingiz to'pning yo'nalishi va parvoziga ta'sir qiladi. Gavda holatini zarba maqsadiga moslang: to'pni ko'tarish yoki pastroq yo'naltirish uchun tana va oyoq holati farq qilishi mumkin.") }}</p>
+  <p>{{ tr("Tegishdan keyin oyoq harakatini mo'ljal tomonga tabiiy davom ettiring. Avval yaqin masofada aniqlikka e'tibor bering, keyin kuchni asta oshiring. Harakatlanayotgan to'p yoki qarshilik bilan mashqni faqat xavfsiz maydonda, murabbiy ko'rsatmalariga amal qilib bajaring. Og'riq paydo bo'lsa, mashqni to'xtating va dam oling.") }}</p>
  </article>
  <article class="blog-article" id="maqola-7">
-  <span class="article-number">07 · KUCH VA MUVOZANAT</span>
-  <h2>Zarba uchun kuch va muvozanatni rivojlantirish</h2>
-  <p class="reading-time">O'qish vaqti: 5 daqiqa</p>
-  <p>Zarba harakatida oyoq, tos va gavdani muvofiqlashtirish muhim. Yordamchi kuch mashqlari zarba texnikasining o'rnini bosa olmaydi, lekin tanani boshqarish uchun poydevor yaratishga yordam beradi. O'z darajangizga mos yengil mashqlardan boshlang: tana vaznida o'tirib-turish, tosni bukish, oyoq uchiga ko'tarilish va bir oyoqda muvozanat saqlash.</p>
-  <p>Har bir takrorni nazorat bilan bajaring. O'tirib-turishda tizzalar oyoq uchlari yo'nalishida harakatlanishiga va tovonlar yerda turishiga e'tibor bering. Bir oyoqda turish qiyin bo'lsa, devor yoki barqaror tayanchdan foydalaning. Harakat og'riq keltirsa, uni davom ettirmang; avval shaklni to'g'rilang yoki yengilroq variantni tanlang.</p>
-  <p>Kuch mashqlarini haftasiga bir-ikki marta, og'ir futbol mashg'ulotlaridan ajratib rejalashtirish mumkin. Yuklamani oz-ozdan oshiring va dam olish kunlarini ham hisobga oling. Oldingi jarohat, sog'liq holati yoki mashq tajribasi kamligi bo'lsa, murabbiy yoki tibbiyot mutaxassisi bilan maslahatlashib, reja tuzing.</p>
+  <span class="article-number">{{ tr('07 · KUCH VA MUVOZANAT') }}</span>
+  <h2>{{ tr('Zarba uchun kuch va muvozanatni rivojlantirish') }}</h2>
+  <p class="reading-time">{{ tr("O'qish vaqti: 5 daqiqa") }}</p>
+  <p>{{ tr("Zarba harakatida oyoq, tos va gavdani muvofiqlashtirish muhim. Yordamchi kuch mashqlari zarba texnikasining o'rnini bosa olmaydi, lekin tanani boshqarish uchun poydevor yaratishga yordam beradi. O'z darajangizga mos yengil mashqlardan boshlang: tana vaznida o'tirib-turish, tosni bukish, oyoq uchiga ko'tarilish va bir oyoqda muvozanat saqlash.") }}</p>
+  <p>{{ tr("Har bir takrorni nazorat bilan bajaring. O'tirib-turishda tizzalar oyoq uchlari yo'nalishida harakatlanishiga va tovonlar yerda turishiga e'tibor bering. Bir oyoqda turish qiyin bo'lsa, devor yoki barqaror tayanchdan foydalaning. Harakat og'riq keltirsa, uni davom ettirmang; avval shaklni to'g'rilang yoki yengilroq variantni tanlang.") }}</p>
+  <p>{{ tr("Kuch mashqlarini haftasiga bir-ikki marta, og'ir futbol mashg'ulotlaridan ajratib rejalashtirish mumkin. Yuklamani oz-ozdan oshiring va dam olish kunlarini ham hisobga oling. Oldingi jarohat, sog'liq holati yoki mashq tajribasi kamligi bo'lsa, murabbiy yoki tibbiyot mutaxassisi bilan maslahatlashib, reja tuzing.") }}</p>
  </article>
  <article class="blog-article" id="maqola-8">
-  <span class="article-number">08 · MASHG'ULOT ODATLARI</span>
-  <h2>Qizish, tiklanish va mashg'ulot kundaligi</h2>
-  <p class="reading-time">O'qish vaqti: 6 daqiqa</p>
-  <p>Mashg'ulotdan avval yengil yurish yoki yugurish bilan boshlang, so'ng rejalashtirilgan faoliyatga mos dinamik harakatlar bajaring. Harakat amplitudasini zo'rlab oshirmang. Mashg'ulot yakunida bir necha daqiqa yengil yurish yoki sokin harakat bilan tugatish keskin to'xtashdan ko'ra qulayroq bo'lishi mumkin.</p>
-  <p>Tiklanishga dam olish, uyqu, yetarli suyuqlik va kundalik ovqatlanish ham ta'sir qiladi. Bitta mashg'ulotdan keyin xulosa chiqarish o'rniga, bir necha hafta davomidagi umumiy yuklamani ko'rib chiqing. Odatdagidan ortiq charchoq yoki ketmayotgan noqulaylik sezilsa, yengil kun belgilang; zarurat bo'lsa sog'liq mutaxassisiga murojaat qiling.</p>
-  <p>Oddiy kundalikda sana, marshrut, vaqt, ob-havo va o'zingizni qanday his qilganingizni yozib boring. JRSpeed'da natijalarni saqlash mashg'ulotlar orasidagi o'zgarishni ko'rishga yordam beradi. Telefon sensori va GPS ko'rsatkichlari qurilma, joylashuv va sozlamaga qarab farqlanishi mumkin; ularni aniq laboratoriya o'lchovi deb qabul qilmang.</p>
+  <span class="article-number">{{ tr("08 · MASHG'ULOT ODATLARI") }}</span>
+  <h2>{{ tr("Qizish, tiklanish va mashg'ulot kundaligi") }}</h2>
+  <p class="reading-time">{{ tr("O'qish vaqti: 6 daqiqa") }}</p>
+  <p>{{ tr("Mashg'ulotdan avval yengil yurish yoki yugurish bilan boshlang, so'ng rejalashtirilgan faoliyatga mos dinamik harakatlar bajaring. Harakat amplitudasini zo'rlab oshirmang. Mashg'ulot yakunida bir necha daqiqa yengil yurish yoki sokin harakat bilan tugatish keskin to'xtashdan ko'ra qulayroq bo'lishi mumkin.") }}</p>
+  <p>{{ tr("Tiklanishga dam olish, uyqu, yetarli suyuqlik va kundalik ovqatlanish ham ta'sir qiladi. Bitta mashg'ulotdan keyin xulosa chiqarish o'rniga, bir necha hafta davomidagi umumiy yuklamani ko'rib chiqing. Odatdagidan ortiq charchoq yoki ketmayotgan noqulaylik sezilsa, yengil kun belgilang; zarurat bo'lsa sog'liq mutaxassisiga murojaat qiling.") }}</p>
+  <p>{{ tr("Oddiy kundalikda sana, marshrut, vaqt, ob-havo va o'zingizni qanday his qilganingizni yozib boring. JRSpeed'da natijalarni saqlash mashg'ulotlar orasidagi o'zgarishni ko'rishga yordam beradi. Telefon sensori va GPS ko'rsatkichlari qurilma, joylashuv va sozlamaga qarab farqlanishi mumkin; ularni aniq laboratoriya o'lchovi deb qabul qilmang.") }}</p>
  </article>
 </section>
 {% endblock %}

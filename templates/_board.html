@@ -3,12 +3,13 @@
 {% for r in rows %}
  <li class="{{ 'me' if me and me.id == r.id }}">
   <span class="rk r{{ loop.index }}">{{ loop.index }}</span>
-  <a href="{{ url_for('public_profile', uid=r.id) }}" class="who">
+  {% if user %}<a href="{{ url_for('public_profile', uid=r.id) }}" class="who">{% else %}<span class="who">{% endif %}
    {% if r.avatar %}<img class="av s" src="{{ url_for('uploaded_file', filename=r.avatar) }}" alt="">{% else %}<span class="av s">{{ r.first_name[0] }}</span>{% endif %}
-   {{ r.first_name }} {{ r.last_name }}</a>
+   {{ r.first_name }} {{ r.last_name }}
+  {% if user %}</a>{% else %}</span>{% endif %}
   <b>{{ '%.1f' % r.v }} <small>{{ MODES[mode][1] }}</small></b>
  </li>
-{% else %}<li class="empty">Hali natija yo'q. Birinchi bo'ling!</li>{% endfor %}
+{% else %}<li class="empty">{{ tr("Hali natija yo'q. Birinchi bo'ling!") }}</li>{% endfor %}
 </ol>
 {% endmacro %}
 

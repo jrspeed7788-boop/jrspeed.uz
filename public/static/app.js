@@ -1,10 +1,17 @@
+const t = (key, values = {}) => {
+  let text = (window.JRSPEED_TRANSLATIONS || {})[key] || key;
+  return text.replace(/\{(\w+)\}/g, (match, name) =>
+    Object.prototype.hasOwnProperty.call(values, name) ? values[name] : match
+  );
+};
+
 (() => {
 const el = document.getElementById("tracker");
 if (!el) return;
 const mode = el.dataset.mode, $ = id => document.getElementById(id);
 const val = $("val"), best = $("best"), extra = $("extra"), status = $("status"), gauge = document.querySelector(".gauge");
 const MAX = {speed: 40, distance: 10, kick: 120};
-let cur = 0, peak = 0, dist = 0, last = null, t0 = 0, watch = null, timer = null, running = false;
+let cur = 0, peak = 0, dist = 0, last = null, t0 = 0, watch = null, timer = null, running = false, wakeLock = null;
 
 const hav = (a, b) => { const R = 6371, r = Math.PI / 180, dLa = (b.latitude - a.latitude) * r, dLo = (b.longitude - a.longitude) * r;
   const x = Math.sin(dLa / 2) ** 2 + Math.cos(a.latitude * r) * Math.cos(b.latitude * r) * Math.sin(dLo / 2) ** 2;
@@ -12,16 +19,37 @@ const hav = (a, b) => { const R = 6371, r = Math.PI / 180, dLa = (b.latitude - a
 const set = (v, s) => { val.textContent = v.toFixed(mode === "distance" ? 2 : 1); gauge.style.setProperty("--p", Math.min(100, v / MAX[mode] * 100)); if (s) status.textContent = s; };
 const fmt = s => String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(Math.floor(s % 60)).padStart(2, "0");
 
+async function requestWakeLock() {
+  if (!navigator.wakeLock || document.visibilityState !== "visible") {
+    status.textContent = t("Ekranni yoqilgan saqlash uchun sahifani ochiq qoldiring.");
+    return;
+  }
+  try {
+    wakeLock = await navigator.wakeLock.request("screen");
+    wakeLock.addEventListener("release", () => { wakeLock = null; }, {once: true});
+  } catch (error) {
+    console.warn("Screen wake lock unavailable", error);
+    status.textContent = t("Ekran o'chmasligi uchun sahifani ochiq qoldiring.");
+  }
+}
+
+function releaseWakeLock() {
+  if (!wakeLock) return;
+  const lock = wakeLock;
+  wakeLock = null;
+  lock.release().catch(error => console.error("Could not release screen wake lock", error));
+}
+
 function onPos(p) {
   const c = p.coords;
-  if (c.accuracy > 35) { status.textContent = "GPS signal zaif..."; return; }
+  if (c.accuracy > 35) { status.textContent = t("GPS signal zaif..."); return; }
   if (mode === "speed") {
     let v = c.speed != null ? c.speed * 3.6 : 0;
     if (c.speed == null && last) v = hav(last.c, c) / ((p.timestamp - last.t) / 3.6e6);
-    if (v < 0.5) v = 0; cur = Math.min(v, 45); peak = Math.max(peak, cur); best.textContent = peak.toFixed(1); set(cur, "O'lchanmoqda...");
+    if (v < 0.5) v = 0; cur = Math.min(v, 45); peak = Math.max(peak, cur); best.textContent = peak.toFixed(1); set(cur, t("O'lchanmoqda..."));
   } else {
     if (last) { const d = hav(last.c, c); if (d > 0.003 && d < 0.1) dist += d; }
-    extra.textContent = "Vaqt: " + fmt((Date.now() - t0) / 1000); set(dist, "Masofa hisoblanmoqda...");
+    extra.textContent = t("Vaqt: {time}", {time: fmt((Date.now() - t0) / 1000)}); set(dist, t("Masofa hisoblanmoqda..."));
   }
   last = {c, t: p.timestamp};
 }
@@ -29,37 +57,42 @@ function onMotion(e) {
   const a = e.acceleration && e.acceleration.x != null ? e.acceleration : e.accelerationIncludingGravity; if (!a) return;
   let m = Math.hypot(a.x || 0, a.y || 0, a.z || 0); if (!e.acceleration || e.acceleration.x == null) m = Math.max(0, m - 9.8);
   const v = Math.min(150, m * 0.9);               // taxminiy baho: pik tezlanish -> km/h
-  if (v > peak) { peak = v; best.textContent = peak.toFixed(1); set(peak, "Zarba qayd etildi!"); }
+  if (v > peak) { peak = v; best.textContent = peak.toFixed(1); set(peak, t("Zarba qayd etildi!")); }
 }
 async function start() {
   peak = dist = 0; last = null; t0 = Date.now(); best.textContent = "0.0"; set(0);
   if (mode === "kick") {
-    if (typeof DeviceMotionEvent === "undefined") return alert("Qurilmangizda sensor yo'q. Qo'lda kiriting.");
+    if (typeof DeviceMotionEvent === "undefined") return alert(t("Qurilmangizda sensor yo'q. Qo'lda kiriting."));
     if (DeviceMotionEvent.requestPermission && (await DeviceMotionEvent.requestPermission()) !== "granted") return;
-    addEventListener("devicemotion", onMotion); status.textContent = "Tepishga tayyor — zarba bering!";
+    addEventListener("devicemotion", onMotion); status.textContent = t("Tepishga tayyor — zarba bering!");
   } else {
-    if (!navigator.geolocation) return alert("GPS qo'llab-quvvatlanmaydi.");
-    watch = navigator.geolocation.watchPosition(onPos, e => status.textContent = "GPS xatosi: " + e.message, {enableHighAccuracy: true, maximumAge: 0, timeout: 15000});
-    status.textContent = "GPS qidirilmoqda...";
+    if (!navigator.geolocation) return alert(t("GPS qo'llab-quvvatlanmaydi."));
+    watch = navigator.geolocation.watchPosition(onPos, e => status.textContent = t("GPS xatosi: {error}", {error: e.message}), {enableHighAccuracy: true, maximumAge: 0, timeout: 15000});
+    status.textContent = t("GPS qidirilmoqda...");
   }
   running = true; status.classList.add("live"); $("start").disabled = true; $("stop").disabled = false;
+  await requestWakeLock();
 }
 async function send(v) {
-  if (el.dataset.auth !== "1") { status.textContent = "Saqlash uchun tizimga kiring."; return; }
+  if (el.dataset.auth !== "1") { status.textContent = t("Saqlash uchun tizimga kiring."); return; }
   const r = await fetch("/api/result", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({mode, value: v})});
   const j = await r.json();
-  if (j.ok) { status.textContent = "Saqlandi ✓ Reytingdagi o'rningiz: #" + j.rank; setTimeout(() => location.reload(), 1400); }
-  else status.textContent = j.error || "Xatolik";
+  if (j.ok) { status.textContent = t("Saqlandi ✓ Reytingdagi o'rningiz: #{rank}", {rank: j.rank}); setTimeout(() => location.reload(), 1400); }
+  else status.textContent = j.error || t("Xatolik");
 }
 function stop() {
   if (watch != null) navigator.geolocation.clearWatch(watch);
+  releaseWakeLock();
   removeEventListener("devicemotion", onMotion); running = false; status.classList.remove("live");
   $("start").disabled = false; $("stop").disabled = true;
   const v = mode === "distance" ? dist : peak;
-  if (v > 0) send(+v.toFixed(2)); else status.textContent = "Natija yo'q.";
+  if (v > 0) send(+v.toFixed(2)); else status.textContent = t("Natija yo'q.");
 }
 $("start").onclick = start; $("stop").onclick = stop;
 const ms = $("msave"); if (ms) ms.onclick = () => { const v = parseFloat($("mv").value); if (v > 0) send(v); };
+document.addEventListener("visibilitychange", () => {
+  if (running && document.visibilityState === "visible") requestWakeLock();
+});
 })();
 
 (() => {
@@ -137,7 +170,7 @@ function syncContacts(users) {
     const dot = link.querySelector(".presence-dot");
     dot.classList.toggle("online", user.online);
     dot.classList.toggle("offline", !user.online);
-    dot.setAttribute("aria-label", user.online ? "Online" : "Offline");
+    dot.setAttribute("aria-label", user.online ? t("Online") : t("Offline"));
   });
 }
 const pulse = async () => {
@@ -179,7 +212,7 @@ function renderMessage(message) {
     let media;
     if (message.media_type === "image") {
       media = document.createElement("img");
-      media.alt = "Yuborilgan rasm";
+      media.alt = t("Yuborilgan rasm");
       media.loading = "lazy";
     } else {
       media = document.createElement(message.media_type === "video" ? "video" : "audio");
@@ -203,14 +236,14 @@ async function loadMessages() {
   try {
     const response = await fetch(`/api/chat/${id}?after=${lastId}`, {cache: "no-store"});
     const data = await response.json();
-    if (!response.ok) throw new Error(data.error || "Xabarlarni yuklab bo'lmadi.");
+    if (!response.ok) throw new Error(data.error || t("Xabarlarni yuklab bo'lmadi."));
     data.messages.forEach(message => {
       renderMessage(message);
       lastId = Math.max(lastId, message.id);
     });
     presence.classList.toggle("online", data.online);
     presence.classList.toggle("offline", !data.online);
-    presence.lastChild.textContent = data.online ? "Online" : "Offline";
+    presence.lastChild.textContent = data.online ? t("Online") : t("Offline");
     error.textContent = "";
   } catch (exception) {
     error.textContent = exception.message;
@@ -231,7 +264,7 @@ async function sendMessage(bodyOverride, attachedFile) {
   try {
     const response = await fetch(`/api/chat/${id}`, {method: "POST", body: data});
     const result = await response.json();
-    if (!response.ok) throw new Error(result.error || "Xabar yuborilmadi.");
+    if (!response.ok) throw new Error(result.error || t("Xabar yuborilmadi."));
     input.value = "";
     fileInput.value = "";
     await loadMessages();
@@ -260,7 +293,7 @@ recordButton.addEventListener("click", async () => {
     return;
   }
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
-    error.textContent = "Bu brauzer ovoz yozishni qo'llab-quvvatlamaydi.";
+    error.textContent = t("Bu brauzer ovoz yozishni qo'llab-quvvatlamaydi.");
     return;
   }
   try {
@@ -280,10 +313,12 @@ recordButton.addEventListener("click", async () => {
     recordButton.textContent = "⏹";
     recordButton.classList.add("recording");
   } catch (exception) {
-    error.textContent = "Mikrofonga ruxsat berilmadi: " + exception.message;
+    error.textContent = t("Mikrofonga ruxsat berilmadi: {error}", {error: exception.message});
   }
 });
 
 loadMessages();
-setInterval(loadMessages, 2500);
+setInterval(() => {
+  if (!document.hidden) loadMessages();
+}, 1500);
 })();
