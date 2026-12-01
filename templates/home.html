@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% from "_board.html" import board %}
+{% extends "base.html" %}{% from "_board.html" import board with context %}
 {% block title %}{{ "Bosh sahifa" if not user else "Sport natijalari" }}{% endblock %}
 {% block content %}
 {% if not user %}

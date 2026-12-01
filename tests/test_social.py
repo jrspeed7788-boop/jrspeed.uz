@@ -107,7 +107,16 @@ class SocialFeatureTests(unittest.TestCase):
         chat_page = self.client.get("/chat")
         self.assertEqual(chat_page.status_code, 200)
         self.assertIn(b"contact-search", chat_page.data)
+        self.assertIn(b"Vali Test", chat_page.data)
         self.assertIn(b"Chat / Qidiruv", self.client.get("/speed").data)
+        with site.app.app_context():
+            site.run(
+                "INSERT INTO users(first_name,last_name,phone,email,password,created) VALUES(?,?,?,?,?,?)",
+                ("New", "User", "+998903333333", "new@example.test",
+                 generate_password_hash("testpass"), int(time.time())),
+            )
+        contacts = self.client.post("/api/presence").get_json()["contacts"]
+        self.assertEqual([contact["first_name"] for contact in contacts], ["New", "Vali"])
         sent = self.client.post("/api/chat/2", data={
             "body": "Salom",
             "media": (io.BytesIO(b"image"), "photo.png"),
@@ -127,6 +136,40 @@ class SocialFeatureTests(unittest.TestCase):
             "media": (io.BytesIO(b"data"), "payload.exe"),
         }, content_type="multipart/form-data")
         self.assertEqual(invalid.status_code, 400)
+
+    def test_tracker_rankings_show_all_users_and_aggregate_records(self):
+        with site.app.app_context():
+            site.run("INSERT INTO results(user_id,mode,value,created) VALUES(?,?,?,?)", (1, "speed", 10, 1))
+            site.run("INSERT INTO results(user_id,mode,value,created) VALUES(?,?,?,?)", (1, "speed", 12, 2))
+            site.run("INSERT INTO results(user_id,mode,value,created) VALUES(?,?,?,?)", (2, "speed", 11, 3))
+            site.run("INSERT INTO results(user_id,mode,value,created) VALUES(?,?,?,?)", (1, "distance", 2, 1))
+            site.run("INSERT INTO results(user_id,mode,value,created) VALUES(?,?,?,?)", (1, "distance", 3, 2))
+            site.run("INSERT INTO results(user_id,mode,value,created) VALUES(?,?,?,?)", (2, "distance", 4, 3))
+            site.run("INSERT INTO results(user_id,mode,value,created) VALUES(?,?,?,?)", (1, "kick", 40, 1))
+            site.run("INSERT INTO results(user_id,mode,value,created) VALUES(?,?,?,?)", (1, "kick", 45, 2))
+            site.run("INSERT INTO results(user_id,mode,value,created) VALUES(?,?,?,?)", (2, "kick", 50, 3))
+            for index in range(3, 26):
+                phone = f"+99890{index:07d}"
+                site.run(
+                    "INSERT INTO users(first_name,last_name,phone,email,password,created) VALUES(?,?,?,?,?,?)",
+                    (f"Runner{index}", "Test", phone, f"runner{index}@example.test",
+                     generate_password_hash("testpass"), index),
+                )
+                site.run("INSERT INTO results(user_id,mode,value,created) VALUES(?,?,?,?)",
+                         (index, "speed", index, index))
+            speed = site.leaderboard("speed")
+            distance = site.leaderboard("distance")
+            kick = site.leaderboard("kick")
+            self.assertEqual(len(speed), 25)
+            self.assertEqual((speed[0]["id"], speed[0]["v"]), (25, 25.0))
+            self.assertEqual((distance[0]["id"], distance[0]["v"]), (1, 5.0))
+            self.assertEqual((kick[0]["id"], kick[0]["v"]), (2, 50.0))
+            self.assertEqual(site.my_rank("distance", 1), (1, 5.0))
+
+        self.login_as(1)
+        page = self.client.get("/speed")
+        self.assertEqual(page.status_code, 200)
+        self.assertIn(b"Runner25 Test", page.data)
 
     def test_rankings_require_login(self):
         response = self.client.get("/speed")

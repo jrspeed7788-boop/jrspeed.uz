@@ -66,18 +66,78 @@ const ms = $("msave"); if (ms) ms.onclick = () => { const v = parseFloat($("mv")
 const member = document.body.dataset.member;
 if (!member) return;
 const search = document.getElementById("contact-search");
+const contactList = document.getElementById("contact-list");
+const noResults = document.getElementById("contact-no-results");
+const noContacts = document.getElementById("contact-empty");
+function filterContacts() {
+  if (!contactList) return;
+  const term = search.value.trim().toLocaleLowerCase();
+  const contacts = [...contactList.querySelectorAll(".contact")];
+  let visible = 0;
+  contacts.forEach(contact => {
+    const matches = contact.dataset.search.toLocaleLowerCase().includes(term);
+    contact.hidden = !matches;
+    if (matches) visible++;
+  });
+  noResults.hidden = contacts.length === 0 || visible > 0;
+  noContacts.hidden = contacts.length > 0;
+}
 if (search) {
-  const contacts = [...document.querySelectorAll(".contact")];
-  const noResults = document.getElementById("contact-no-results");
-  search.addEventListener("input", () => {
-    const term = search.value.trim().toLocaleLowerCase();
-    let visible = 0;
-    contacts.forEach(contact => {
-      const matches = contact.dataset.search.toLocaleLowerCase().includes(term);
-      contact.hidden = !matches;
-      if (matches) visible++;
+  search.addEventListener("input", filterContacts);
+}
+function syncContacts(users) {
+  if (!contactList || !Array.isArray(users)) return;
+  const current = [...contactList.querySelectorAll(".contact")];
+  const signature = rows => JSON.stringify(rows.map(user => [user.id, user.first_name, user.last_name, user.avatar_url]));
+  const currentRows = current.map(link => ({
+    id: Number(link.dataset.userId),
+    first_name: link.dataset.firstName,
+    last_name: link.dataset.lastName,
+    avatar_url: link.dataset.avatarUrl || null,
+  }));
+  if (signature(currentRows) !== signature(users)) {
+    const selectedId = contactList.parentElement.dataset.selectedContactId;
+    const fragment = document.createDocumentFragment();
+    users.forEach(user => {
+      const link = document.createElement("a");
+      link.className = "contact" + (String(user.id) === selectedId ? " selected" : "");
+      link.href = `/chat/${user.id}`;
+      link.dataset.userId = user.id;
+      link.dataset.firstName = user.first_name;
+      link.dataset.lastName = user.last_name;
+      link.dataset.avatarUrl = user.avatar_url || "";
+      link.dataset.search = `${user.first_name} ${user.last_name}`;
+      if (user.avatar_url) {
+        const avatar = document.createElement("img");
+        avatar.className = "av s";
+        avatar.src = user.avatar_url;
+        avatar.alt = "";
+        link.appendChild(avatar);
+      } else {
+        const avatar = document.createElement("span");
+        avatar.className = "av s";
+        avatar.textContent = user.first_name.charAt(0);
+        link.appendChild(avatar);
+      }
+      const name = document.createElement("span");
+      name.className = "contact-name";
+      name.textContent = `${user.first_name} ${user.last_name}`;
+      link.appendChild(name);
+      const dot = document.createElement("span");
+      dot.className = "presence-dot";
+      link.appendChild(dot);
+      fragment.appendChild(link);
     });
-    noResults.hidden = visible > 0;
+    contactList.replaceChildren(fragment);
+    filterContacts();
+  }
+  users.forEach(user => {
+    const link = contactList.querySelector(`[data-user-id="${user.id}"]`);
+    if (!link) return;
+    const dot = link.querySelector(".presence-dot");
+    dot.classList.toggle("online", user.online);
+    dot.classList.toggle("offline", !user.online);
+    dot.setAttribute("aria-label", user.online ? "Online" : "Offline");
   });
 }
 const pulse = async () => {
@@ -85,13 +145,7 @@ const pulse = async () => {
     const response = await fetch("/api/presence", {method: "POST", cache: "no-store"});
     if (!response.ok) throw new Error("Presence update failed");
     const data = await response.json();
-    document.querySelectorAll(".contact").forEach(contact => {
-      const online = data.online_ids.includes(Number(contact.getAttribute("href").split("/").pop()));
-      const dot = contact.querySelector(".presence-dot");
-      dot.classList.toggle("online", online);
-      dot.classList.toggle("offline", !online);
-      dot.setAttribute("aria-label", online ? "Online" : "Offline");
-    });
+    syncContacts(data.contacts);
   } catch (error) {
     console.error("Presence update failed", error);
   }

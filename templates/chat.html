@@ -3,18 +3,21 @@
 {% block content %}
 <h1 class="ttl">Chat</h1>
 <section class="chat-layout">
- <aside class="panel contacts">
+ <aside class="panel contacts" id="contacts" data-selected-contact-id="{{ contact.id if contact else '' }}">
   <h2>Foydalanuvchilar</h2>
   <label class="contact-search"><span>Ism bo'yicha qidirish</span><input type="search" id="contact-search" placeholder="Ism yoki familiya..." autocomplete="off"></label>
   <p class="muted contact-no-results" id="contact-no-results" hidden>Foydalanuvchi topilmadi.</p>
+  <div id="contact-list">
   {% for person in contacts %}
-  <a class="contact {{ 'selected' if contact and contact.id == person.id else '' }}" data-search="{{ person.first_name }} {{ person.last_name }}" href="{{ url_for('chat_with', uid=person.id) }}">
+  <a class="contact {{ 'selected' if contact and contact.id == person.id else '' }}" data-user-id="{{ person.id }}" data-search="{{ person.first_name }} {{ person.last_name }}" href="{{ url_for('chat_with', uid=person.id) }}">
    {% if person.avatar %}<img class="av s" src="{{ url_for('uploaded_file', filename=person.avatar) }}" alt="">
    {% else %}<span class="av s">{{ person.first_name[0] }}</span>{% endif %}
    <span class="contact-name">{{ person.first_name }} {{ person.last_name }}</span>
    <span class="presence-dot {{ 'online' if person.last_seen and person.last_seen >= now - online_window else 'offline' }}" aria-label="{{ 'Online' if person.last_seen and person.last_seen >= now - online_window else 'Offline' }}"></span>
   </a>
-  {% else %}<p class="muted">Hozircha boshqa foydalanuvchi yo'q.</p>{% endfor %}
+  {% endfor %}
+  </div>
+  <p class="muted" id="contact-empty" {% if contacts %}hidden{% endif %}>Hozircha boshqa foydalanuvchi yo'q.</p>
  </aside>
  <section class="panel chat-panel" {% if contact %}id="chat" data-contact-id="{{ contact.id }}"{% endif %}>
   {% if contact %}

@@ -140,14 +140,19 @@ def save_media(file, allowed_kinds):
     file.save(os.path.join(UP, secure_filename(name)))
     return name, kind
 
-def leaderboard(mode, limit=20):
+def leaderboard(mode, limit=None):
     agg = MODES[mode][2]
-    return q(f"""SELECT u.id,u.first_name,u.last_name,u.avatar,{agg}(r.value) v,COUNT(*) n
-                 FROM results r JOIN users u ON u.id=r.user_id WHERE r.mode=?
-                 GROUP BY u.id ORDER BY v DESC LIMIT ?""", (mode, limit))
+    sql = f"""SELECT u.id,u.first_name,u.last_name,u.avatar,{agg}(r.value) v,COUNT(*) n
+              FROM results r JOIN users u ON u.id=r.user_id WHERE r.mode=?
+              GROUP BY u.id ORDER BY v DESC,u.id ASC"""
+    args = [mode]
+    if limit is not None:
+        sql += " LIMIT ?"
+        args.append(limit)
+    return q(sql, args)
 
 def my_rank(mode, uid):
-    board = leaderboard(mode, 100000)
+    board = leaderboard(mode)
     for i, r in enumerate(board, 1):
         if r["id"] == uid: return i, r["v"]
     return None, None
@@ -308,7 +313,16 @@ def api_presence():
     now = int(time.time())
     run("UPDATE users SET last_seen=? WHERE id=?", (now, g.user["id"]))
     online_ids = [row["id"] for row in q("SELECT id FROM users WHERE last_seen>=?", (now - 75,))]
-    return jsonify(ok=True, online_ids=online_ids)
+    users = q("SELECT id,first_name,last_name,avatar,last_seen FROM users WHERE id!=? ORDER BY first_name,last_name",
+              (g.user["id"],))
+    contacts = [{
+        "id": row["id"],
+        "first_name": row["first_name"],
+        "last_name": row["last_name"],
+        "avatar_url": url_for("uploaded_file", filename=row["avatar"]) if row["avatar"] else None,
+        "online": bool(row["last_seen"] and row["last_seen"] >= now - 75),
+    } for row in users]
+    return jsonify(ok=True, online_ids=online_ids, contacts=contacts)
 
 @app.route("/api/chat/<int:uid>", methods=["GET", "POST"])
 @login_required

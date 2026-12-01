@@ -1,4 +1,4 @@
-﻿{% extends "base.html" %}{% from "_board.html" import board as render_board %}
+﻿{% extends "base.html" %}{% from "_board.html" import board as render_board with context %}
 {% block title %}{{ info[0] }}{% endblock %}
 {% block content %}
 <h1 class="ttl">{{ info[0] }}</h1>
