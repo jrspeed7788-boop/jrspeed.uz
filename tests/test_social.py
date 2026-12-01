@@ -177,6 +177,13 @@ class SocialFeatureTests(unittest.TestCase):
         self.login_as(1)
         self.assertEqual(self.client.get("/speed").status_code, 200)
 
+    def test_mobile_navigation_and_settings_home_link(self):
+        self.login_as(1)
+        settings = self.client.get("/settings")
+        self.assertEqual(settings.status_code, 200)
+        self.assertIn(b"Asosiyga qaytish", settings.data)
+        self.assertIn(b"Bosh sahifa", settings.data)
+
     def test_blog_has_eight_public_articles_and_verification_tag(self):
         response = self.client.get("/blog")
         self.assertEqual(response.status_code, 200)

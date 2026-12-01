@@ -7,13 +7,14 @@
 <meta name="google-site-verification" content="EP3qwiJ7qO3vdvylOfYWREA1QGnwQUI5ZXmH1PH69w4" />
 <title>{% block title %}JRSpeed{% endblock %} · JRSpeed</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=4">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=5">
 </head>
 <body data-member="{{ user.id if user else '' }}">
 <header class="nav">
   <a class="logo" href="{{ url_for('home') }}"><span>JR</span>Speed</a>
   <input type="checkbox" id="mn" hidden><label for="mn" class="burger" aria-label="Menyu">☰</label>
   <nav>
+    <a href="{{ url_for('home') }}">Bosh sahifa</a>
     <a href="{{ url_for('blog') }}">Maqolalar</a>
     <a href="{{ url_for('tracker', mode='speed') }}">Tezlik</a>
     <a href="{{ url_for('tracker', mode='distance') }}">Masofa</a>
