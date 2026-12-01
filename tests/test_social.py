@@ -44,7 +44,7 @@ class SocialFeatureTests(unittest.TestCase):
         expected_meta = b'content="EP3qwiJ7qO3vdvylOfYWREA1QGnwQUI5ZXmH1PH69w4"'
         self.assertIn(expected_meta, response.data)
         self.assertIn(
-            b'<script async src="https://js.mbidadm.com/static/scripts.js" data-admpid="474604"></script>',
+            b'<script async src="https://js.mbidadm.com/static/scripts.js" data-admpid="474606"></script>',
             response.data,
         )
         for path in ("/privacy", "/contact"):
