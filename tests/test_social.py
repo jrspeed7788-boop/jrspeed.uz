@@ -222,6 +222,28 @@ class SocialFeatureTests(unittest.TestCase):
             self.assertTrue(session.permanent)
         self.assertEqual(self.client.get("/profile").status_code, 200)
 
+    def test_logout_keeps_account_and_results_for_later_login(self):
+        with site.app.app_context():
+            site.run(
+                "INSERT INTO results(user_id,mode,value,created) VALUES(?,?,?,?)",
+                (1, "speed", 12.5, int(time.time())),
+            )
+        self.login_as(1)
+        self.assertEqual(self.client.get("/logout").status_code, 302)
+        with self.client.session_transaction() as session:
+            self.assertNotIn("uid", session)
+
+        login = self.client.post("/login", data={
+            "ident": "+998 90 111 11 11",
+            "password": "testpass",
+        })
+        self.assertEqual(login.status_code, 302)
+        profile = self.client.get("/profile")
+        self.assertEqual(profile.status_code, 200)
+        self.assertIn(b"12.5", profile.data)
+        with site.app.app_context():
+            self.assertIsNotNone(site.q("SELECT id FROM users WHERE id=1", one=True))
+
     def test_mobile_navigation_and_settings_home_link(self):
         self.login_as(1)
         settings = self.client.get("/settings")
