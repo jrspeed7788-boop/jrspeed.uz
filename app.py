@@ -235,8 +235,12 @@ def register():
             err = "Bu telefon yoki email allaqachon ro'yxatdan o'tgan."
         if err:
             flash(err, "err"); return render_template("auth.html", mode="register", f=f)
-        cur = run("INSERT INTO users(first_name,last_name,phone,email,password,created) VALUES(?,?,?,?,?,?)",
-                  (f["first_name"], f["last_name"], phone, f["email"].lower(), generate_password_hash(pw), int(time.time())))
+        try:
+            cur = run("INSERT INTO users(first_name,last_name,phone,email,password,created) VALUES(?,?,?,?,?,?)",
+                      (f["first_name"], f["last_name"], phone, f["email"].lower(), generate_password_hash(pw), int(time.time())))
+        except sqlite3.IntegrityError:
+            flash("Bu telefon yoki email allaqachon ro'yxatdan o'tgan.", "err")
+            return render_template("auth.html", mode="register", f=f)
         session["uid"] = cur.lastrowid
         session.permanent = True
         return redirect(url_for("profile"))

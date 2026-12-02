@@ -244,6 +244,43 @@ class SocialFeatureTests(unittest.TestCase):
         with site.app.app_context():
             self.assertIsNotNone(site.q("SELECT id FROM users WHERE id=1", one=True))
 
+    def test_registration_is_unique_and_count_tracks_saved_accounts(self):
+        registration = {
+            "first_name": "New",
+            "last_name": "Runner",
+            "phone": "+998 93 123 45 67",
+            "email": "new.runner@example.test",
+            "password": "securepass",
+        }
+        created = self.client.post("/register", data=registration)
+        self.assertEqual(created.status_code, 302)
+        with self.client.session_transaction() as session:
+            self.assertTrue(session.permanent)
+            registered_id = session["uid"]
+
+        homepage = self.client.get("/")
+        self.assertIn(b"<b>3</b>", homepage.data)
+        self.assertEqual(self.client.get("/logout").status_code, 302)
+
+        login = self.client.post("/login", data={
+            "ident": "new.runner@example.test",
+            "password": "securepass",
+        })
+        self.assertEqual(login.status_code, 302)
+        self.assertEqual(self.client.get("/profile").status_code, 200)
+        self.assertEqual(self.client.get("/logout").status_code, 302)
+
+        duplicate = dict(registration, phone="+998931234567")
+        response = self.client.post("/register", data=duplicate)
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(
+            "Bu telefon yoki email allaqachon ro'yxatdan o'tgan.",
+            html.unescape(response.get_data(as_text=True)),
+        )
+        with site.app.app_context():
+            self.assertEqual(site.q("SELECT COUNT(*) n FROM users", one=True)["n"], 3)
+            self.assertIsNotNone(site.q("SELECT id FROM users WHERE id=?", (registered_id,), one=True))
+
     def test_mobile_navigation_and_settings_home_link(self):
         self.login_as(1)
         settings = self.client.get("/settings")

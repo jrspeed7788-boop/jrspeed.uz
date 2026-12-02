@@ -12,12 +12,54 @@ const mode = el.dataset.mode, $ = id => document.getElementById(id);
 const val = $("val"), best = $("best"), extra = $("extra"), status = $("status"), gauge = document.querySelector(".gauge");
 const MAX = {speed: 40, distance: 10, kick: 120};
 let cur = 0, peak = 0, dist = 0, last = null, t0 = 0, watch = null, timer = null, running = false, wakeLock = null;
+let resumePending = false;
+const storageKey = `jrspeed:measurement:${mode}`;
 
 const hav = (a, b) => { const R = 6371, r = Math.PI / 180, dLa = (b.latitude - a.latitude) * r, dLo = (b.longitude - a.longitude) * r;
   const x = Math.sin(dLa / 2) ** 2 + Math.cos(a.latitude * r) * Math.cos(b.latitude * r) * Math.sin(dLo / 2) ** 2;
   return 2 * R * Math.asin(Math.sqrt(x)); };
 const set = (v, s) => { val.textContent = v.toFixed(mode === "distance" ? 2 : 1); gauge.style.setProperty("--p", Math.min(100, v / MAX[mode] * 100)); if (s) status.textContent = s; };
 const fmt = s => String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(Math.floor(s % 60)).padStart(2, "0");
+
+function clearSavedMeasurement() {
+  try {
+    localStorage.removeItem(storageKey);
+  } catch (error) {
+    console.warn("Could not clear saved measurement", error);
+  }
+}
+
+function saveMeasurement() {
+  if (!running && !resumePending) return;
+  try {
+    localStorage.setItem(storageKey, JSON.stringify({mode, startedAt: t0, peak, dist}));
+  } catch (error) {
+    console.warn("Could not save measurement progress", error);
+  }
+}
+
+function restoreMeasurement() {
+  try {
+    const raw = localStorage.getItem(storageKey);
+    if (!raw) return null;
+    const saved = JSON.parse(raw);
+    const limit = mode === "distance" ? 100 : mode === "speed" ? 45 : 150;
+    const value = mode === "distance" ? saved.dist : saved.peak;
+    if (saved.mode !== mode || !Number.isFinite(saved.startedAt) ||
+        saved.startedAt > Date.now() || Date.now() - saved.startedAt > 86400000 ||
+        !Number.isFinite(value) || value < 0 || value > limit ||
+        !Number.isFinite(saved.peak) || saved.peak < 0 || saved.peak > 150 ||
+        !Number.isFinite(saved.dist) || saved.dist < 0 || saved.dist > 100) {
+      clearSavedMeasurement();
+      return null;
+    }
+    return saved;
+  } catch (error) {
+    console.warn("Could not restore saved measurement", error);
+    clearSavedMeasurement();
+    return null;
+  }
+}
 
 async function requestWakeLock() {
   if (!navigator.wakeLock || document.visibilityState !== "visible") {
@@ -52,15 +94,22 @@ function onPos(p) {
     extra.textContent = t("Vaqt: {time}", {time: fmt((Date.now() - t0) / 1000)}); set(dist, t("Masofa hisoblanmoqda..."));
   }
   last = {c, t: p.timestamp};
+  saveMeasurement();
 }
 function onMotion(e) {
   const a = e.acceleration && e.acceleration.x != null ? e.acceleration : e.accelerationIncludingGravity; if (!a) return;
   let m = Math.hypot(a.x || 0, a.y || 0, a.z || 0); if (!e.acceleration || e.acceleration.x == null) m = Math.max(0, m - 9.8);
   const v = Math.min(150, m * 0.9);               // taxminiy baho: pik tezlanish -> km/h
   if (v > peak) { peak = v; best.textContent = peak.toFixed(1); set(peak, t("Zarba qayd etildi!")); }
+  saveMeasurement();
 }
 async function start() {
-  peak = dist = 0; last = null; t0 = Date.now(); best.textContent = "0.0"; set(0);
+  const resuming = resumePending;
+  if (resuming) {
+    last = null;
+  } else {
+    peak = dist = 0; last = null; t0 = Date.now(); best.textContent = "0.0"; set(0);
+  }
   if (mode === "kick") {
     if (typeof DeviceMotionEvent === "undefined") return alert(t("Qurilmangizda sensor yo'q. Qo'lda kiriting."));
     if (DeviceMotionEvent.requestPermission && (await DeviceMotionEvent.requestPermission()) !== "granted") return;
@@ -70,28 +119,66 @@ async function start() {
     watch = navigator.geolocation.watchPosition(onPos, e => status.textContent = t("GPS xatosi: {error}", {error: e.message}), {enableHighAccuracy: true, maximumAge: 0, timeout: 15000});
     status.textContent = t("GPS qidirilmoqda...");
   }
-  running = true; status.classList.add("live"); $("start").disabled = true; $("stop").disabled = false;
+  resumePending = false; running = true; status.classList.add("live"); $("start").disabled = true; $("stop").disabled = false;
+  saveMeasurement();
   await requestWakeLock();
 }
-async function send(v) {
+async function send(v, clearAfterSave = false) {
   if (el.dataset.auth !== "1") { status.textContent = t("Saqlash uchun tizimga kiring."); return; }
-  const r = await fetch("/api/result", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({mode, value: v})});
-  const j = await r.json();
-  if (j.ok) { status.textContent = t("Saqlandi ✓ Reytingdagi o'rningiz: #{rank}", {rank: j.rank}); setTimeout(() => location.reload(), 1400); }
-  else status.textContent = j.error || t("Xatolik");
+  try {
+    const r = await fetch("/api/result", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({mode, value: v})});
+    const j = await r.json();
+    if (!r.ok || !j.ok) throw new Error(j.error || t("Xatolik"));
+    if (clearAfterSave) clearSavedMeasurement();
+    status.textContent = t("Saqlandi ✓ Reytingdagi o'rningiz: #{rank}", {rank: j.rank});
+    setTimeout(() => location.reload(), 1400);
+  } catch (error) {
+    status.textContent = error.message || t("Xatolik");
+  }
 }
 function stop() {
   if (watch != null) navigator.geolocation.clearWatch(watch);
   releaseWakeLock();
   removeEventListener("devicemotion", onMotion); running = false; status.classList.remove("live");
-  $("start").disabled = false; $("stop").disabled = true;
+  resumePending = false; $("start").disabled = false; $("start").textContent = t("Boshlash"); $("stop").disabled = true;
   const v = mode === "distance" ? dist : peak;
-  if (v > 0) send(+v.toFixed(2)); else status.textContent = t("Natija yo'q.");
+  if (v > 0) send(+v.toFixed(2), true);
+  else { clearSavedMeasurement(); status.textContent = t("Natija yo'q."); }
 }
 $("start").onclick = start; $("stop").onclick = stop;
 const ms = $("msave"); if (ms) ms.onclick = () => { const v = parseFloat($("mv").value); if (v > 0) send(v); };
+const saved = restoreMeasurement();
+if (saved) {
+  t0 = saved.startedAt; peak = saved.peak; dist = saved.dist; resumePending = true;
+  best.textContent = peak.toFixed(1);
+  set(mode === "distance" ? dist : peak);
+  if (mode === "distance") extra.textContent = t("Vaqt: {time}", {time: fmt((Date.now() - t0) / 1000)});
+  status.textContent = t("O'lchov qayta tiklandi. Davom ettirish uchun Boshlashni bosing.");
+  $("start").textContent = t("Davom ettirish");
+  $("stop").disabled = false;
+}
+timer = setInterval(() => {
+  if (!running && !resumePending) return;
+  if (mode === "distance") extra.textContent = t("Vaqt: {time}", {time: fmt((Date.now() - t0) / 1000)});
+  saveMeasurement();
+}, 1000);
 document.addEventListener("visibilitychange", () => {
-  if (running && document.visibilityState === "visible") requestWakeLock();
+  if (!running) return;
+  last = null;
+  if (document.visibilityState === "visible") {
+    if (mode !== "kick" && navigator.geolocation) {
+      if (watch != null) navigator.geolocation.clearWatch(watch);
+      watch = navigator.geolocation.watchPosition(onPos, e => status.textContent = t("GPS xatosi: {error}", {error: e.message}), {enableHighAccuracy: true, maximumAge: 0, timeout: 15000});
+    }
+    requestWakeLock();
+  } else {
+    saveMeasurement();
+    releaseWakeLock();
+  }
+});
+window.addEventListener("pagehide", () => {
+  saveMeasurement();
+  releaseWakeLock();
 });
 })();
 

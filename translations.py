@@ -506,7 +506,7 @@ TRANSLATIONS["ru"].update({
 
 TRANSLATIONS["en"].update({
     "Ushbu siyosat JRSpeed saytidan foydalanganda qanday ma'lumotlar olinishi, ishlatilishi va saqlanishini tushuntiradi. Saytdan foydalanish orqali quyidagi amaliyotlar bilan tanishgan bo'lasiz.": "This policy explains what information is collected, used, and stored when you use JRSpeed. By using the site, you acknowledge the practices described below.",
-    "O'lchov davomida sahifani ochiq va ekranni qulflanmagan holda saqlang. Qo'llab-quvvatlanadigan brauzerlarda ekran avtomatik o'chmaydi; sahifani yashirish yoki telefonni qo'lda qulflash GPS ishlashini to'xtatishi mumkin.": "Keep this page open and your screen unlocked while measuring. Supported browsers prevent the screen from turning off automatically; hiding the page or manually locking your phone may stop GPS tracking.",
+    "O'lchov holati sahifani yangilaganda yoki unga qaytganda tiklanadi. Davom ettirish uchun Boshlash tugmasini bosing. Telefon qulflanganda yoki sahifadan chiqilganda GPS va sensorlar ma'lumot yig'masligi mumkin.": "Measurement progress is restored when you reload or return to this page. Press Resume to continue. GPS and sensors may not collect data while your phone is locked or you leave the page.",
     "Ism va familiyani kiriting.": "Enter your first and last name.",
     "Telefon raqam noto'g'ri (masalan +998901234567).": "Invalid phone number (for example, +998901234567).",
     "Email noto'g'ri.": "Invalid email address.",
@@ -531,7 +531,7 @@ TRANSLATIONS["en"].update({
 
 TRANSLATIONS["ru"].update({
     "Ushbu siyosat JRSpeed saytidan foydalanganda qanday ma'lumotlar olinishi, ishlatilishi va saqlanishini tushuntiradi. Saytdan foydalanish orqali quyidagi amaliyotlar bilan tanishgan bo'lasiz.": "В этой политике объясняется, какие данные собираются, используются и хранятся при работе с JRSpeed. Используя сайт, вы подтверждаете, что ознакомились с описанными ниже правилами.",
-    "O'lchov davomida sahifani ochiq va ekranni qulflanmagan holda saqlang. Qo'llab-quvvatlanadigan brauzerlarda ekran avtomatik o'chmaydi; sahifani yashirish yoki telefonni qo'lda qulflash GPS ishlashini to'xtatishi mumkin.": "Во время измерения оставляйте страницу открытой, а экран — разблокированным. Поддерживаемые браузеры не дают экрану выключиться автоматически; сворачивание страницы или ручная блокировка телефона могут остановить GPS.",
+    "O'lchov holati sahifani yangilaganda yoki unga qaytganda tiklanadi. Davom ettirish uchun Boshlash tugmasini bosing. Telefon qulflanganda yoki sahifadan chiqilganda GPS va sensorlar ma'lumot yig'masligi mumkin.": "Прогресс измерения восстанавливается после обновления или возвращения на страницу. Нажмите «Продолжить». GPS и датчики могут не собирать данные, когда телефон заблокирован или страница закрыта.",
     "Ism va familiyani kiriting.": "Укажите имя и фамилию.",
     "Telefon raqam noto'g'ri (masalan +998901234567).": "Неверный номер телефона (например, +998901234567).",
     "Email noto'g'ri.": "Неверный адрес электронной почты.",
@@ -555,6 +555,9 @@ TRANSLATIONS["ru"].update({
 })
 
 JS_TRANSLATION_KEYS = (
+    "Boshlash",
+    "Davom ettirish",
+    "O'lchov qayta tiklandi. Davom ettirish uchun Boshlashni bosing.",
     "Ekranni yoqilgan saqlash uchun sahifani ochiq qoldiring.",
     "Ekran o'chmasligi uchun sahifani ochiq qoldiring.",
     "GPS signal zaif...",
@@ -581,6 +584,8 @@ JS_TRANSLATION_KEYS = (
 )
 
 TRANSLATIONS["en"].update({
+    "Davom ettirish": "Resume",
+    "O'lchov qayta tiklandi. Davom ettirish uchun Boshlashni bosing.": "Your previous measurement was restored. Press Resume to continue.",
     "Ekranni yoqilgan saqlash uchun sahifani ochiq qoldiring.": "Keep this page open to keep the screen awake.",
     "Ekran o'chmasligi uchun sahifani ochiq qoldiring.": "Keep this page open to prevent the screen from turning off.",
     "GPS signal zaif...": "GPS signal is weak...",
@@ -605,6 +610,8 @@ TRANSLATIONS["en"].update({
 })
 
 TRANSLATIONS["ru"].update({
+    "Davom ettirish": "Продолжить",
+    "O'lchov qayta tiklandi. Davom ettirish uchun Boshlashni bosing.": "Предыдущее измерение восстановлено. Нажмите «Продолжить», чтобы продолжить.",
     "Ekranni yoqilgan saqlash uchun sahifani ochiq qoldiring.": "Оставьте страницу открытой, чтобы экран не выключался.",
     "Ekran o'chmasligi uchun sahifani ochiq qoldiring.": "Оставьте страницу открытой, чтобы экран не выключился.",
     "GPS signal zaif...": "Слабый сигнал GPS...",

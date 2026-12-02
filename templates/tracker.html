@@ -14,7 +14,7 @@
   <p class="hint">{{ tr("Telefonni oyoq panjasi/boldir yoniga mahkamlab tepib ko'ring. Natija sensor asosidagi taxminiy baho.") }}</p>
   {% elif mode == 'speed' %}<p class="hint">{{ tr('Ochiq joyda GPS yoqilgan holda yuguring. Aniqlik GPS signaliga bog‘liq.') }}</p>
   {% else %}<p class="hint">{{ tr('Boshlashni bosing va yuguring. Masofa GPS orqali hisoblanadi.') }}</p>{% endif %}
-  <p class="hint">{{ tr("O'lchov davomida sahifani ochiq va ekranni qulflanmagan holda saqlang. Qo'llab-quvvatlanadigan brauzerlarda ekran avtomatik o'chmaydi; sahifani yashirish yoki telefonni qo'lda qulflash GPS ishlashini to'xtatishi mumkin.") }}</p>
+  <p class="hint">{{ tr("O'lchov holati sahifani yangilaganda yoki unga qaytganda tiklanadi. Davom ettirish uchun Boshlash tugmasini bosing. Telefon qulflanganda yoki sahifadan chiqilganda GPS va sensorlar ma'lumot yig'masligi mumkin.") }}</p>
   {% if not user %}<p class="hint warn">{{ tr('Natijani saqlash uchun') }} <a href="{{ url_for('login') }}">{{ tr('kiring') }}</a>.</p>{% endif %}
  </div>
  <div class="panel"><h2>{{ tr('Reyting') }} {% if rank %}<small>· {{ tr('sizning o‘rningiz') }}: #{{ rank }}</small>{% endif %}</h2>{{ render_board(board, mode, user) }}</div>
